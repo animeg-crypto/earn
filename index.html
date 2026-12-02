@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jyair's Snacks and Treats - POS</title>
 <link rel="icon" type="image/jpeg" href="IMG_6467%202.jpg">
 <style>
@@ -12,26 +13,29 @@ button,input,select{font:inherit}button{cursor:pointer}
 .field{width:100%;height:42px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:#fff}
 .label{display:block;font-size:12px;font-weight:700;margin:9px 0 5px}
 .primary{border:0;border-radius:9px;padding:11px 14px;background:var(--blue);color:#fff;font-weight:700}
-.primary:disabled{opacity:.5}.plain,.small{border:1px solid var(--line);border-radius:8px;padding:8px 11px;background:#fff}
+.primary:disabled{opacity:.5}
+.plain,.small{border:1px solid var(--line);border-radius:8px;padding:8px 11px;background:#fff}
 .small{padding:6px 9px;font-size:12px}.full{width:100%}.danger,.void-item{color:var(--red)}
 .login-screen{min-height:100vh;display:grid;place-items:center;background:#edf7f9;padding:16px}
 .login-card{width:min(440px,100%);background:#fff;border:1px solid var(--line);border-radius:16px;padding:25px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:800}.mark{width:38px;height:38px;object-fit:cover;border-radius:11px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800}
+.mark{width:38px;height:38px;object-fit:cover;border-radius:11px}
 .login-card h1{margin:20px 0 5px}.muted{color:var(--muted);font-size:13px}
 .error{min-height:18px;color:var(--red);font-size:12px}
-.login-tabs{display:flex;gap:8px;margin:20px 0 12px}
-.login-tabs button{flex:1}
-.login-panel[hidden],.view[hidden]{display:none!important}
+.login-tabs{display:flex;gap:8px;margin:20px 0 12px}.login-tabs button{flex:1}
+.login-panel[hidden]{display:none!important}
 .app{display:none}.app.active{display:block}
 .topbar{height:66px;background:#fff;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:0 22px}
 .top-right{display:flex;gap:10px;align-items:center;font-size:13px}
 .tabs{display:flex;overflow:auto;background:#fff;border-bottom:1px solid var(--line);padding:0 18px}
 .tab{height:48px;padding:0 15px;border:0;border-bottom:3px solid transparent;background:none;font-weight:700;white-space:nowrap}
 .tab.active{color:var(--blue);border-color:var(--blue)}.tab[hidden]{display:none}
-.main{max-width:1450px;margin:auto;padding:20px}.view{display:none}.view.active{display:block}
+.main{max-width:1450px;margin:auto;padding:20px}
+.view{display:none}.view.active{display:block}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:18px}
 .heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:14px}
-.heading h1{margin:0}.heading p{margin:5px 0;color:var(--muted);font-size:13px}.search{max-width:280px}
+.heading h1{margin:0}.heading p{margin:5px 0;color:var(--muted);font-size:13px}
+.search{max-width:280px}
 .categories,.choices{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .category,.choice{border:1px solid var(--line);border-radius:9px;background:#fff;padding:9px 14px;font-weight:700}
 .category.active,.choice.selected{border-color:var(--blue);background:#e8f5f8;color:var(--blue)}
@@ -46,8 +50,10 @@ button,input,select{font:inherit}button{cursor:pointer}
 .cart-row{display:grid;grid-template-columns:38px 1fr auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #eee}
 .emoji{width:38px;height:38px;border-radius:9px;background:#edf7f8;display:grid;place-items:center}
 .cart-info{font-size:12px}.cart-info small{display:block;color:var(--muted);margin:3px 0}
-.qty{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.qty button{min-height:27px;border:1px solid var(--line);border-radius:6px;background:#fff;padding:3px 7px;font-size:12px}
-.order-foot{padding:13px;border-top:1px solid var(--line)}.sum{display:flex;justify-content:space-between;color:var(--muted);margin:6px 0}
+.qty{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.qty button{min-height:27px;border:1px solid var(--line);border-radius:6px;background:#fff;padding:3px 7px;font-size:12px}
+.order-foot{padding:13px;border-top:1px solid var(--line)}
+.sum{display:flex;justify-content:space-between;color:var(--muted);margin:6px 0}
 .sum.total{color:#222;font-size:18px;font-weight:800}
 .card,.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:11px}
 .admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
@@ -55,9 +61,11 @@ button,input,select{font:inherit}button{cursor:pointer}
 .row small{display:block;color:var(--muted);margin-top:3px}
 .actions{display:flex;gap:8px;margin-top:12px}.actions>*{flex:1}
 .modal-bg{position:fixed;inset:0;background:#10131888;z-index:20;display:none;place-items:center;padding:15px}
-.modal-bg.open{display:grid}.modal{width:min(440px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:16px;padding:22px}
+.modal-bg.open{display:grid}
+.modal{width:min(440px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:16px;padding:22px}
 .modal h2{margin-top:0}.choice-title{font-size:12px;font-weight:800;margin:12px 0 6px}
-.addon{display:flex;align-items:center;gap:12px}.addon button{width:34px;height:34px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.addon{display:flex;align-items:center;gap:12px}
+.addon button{width:34px;height:34px;border:1px solid var(--line);border-radius:8px;background:#fff}
 .pay-total{display:flex;justify-content:space-between;margin:12px 0;padding:12px;background:#f5f6f7;border-radius:9px}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);padding:11px 16px;border-radius:9px;background:#222;color:#fff;opacity:0;z-index:30}
 .toast.show{opacity:1}.report-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
@@ -97,7 +105,8 @@ button,input,select{font:inherit}button{cursor:pointer}
     <div class="login-panel" id="login-panel">
       <h1>Employee login</h1><p>Enter your employee Code / ID.</p>
       <label class="label">Code / ID<input class="field" id="login-code" autocomplete="off"></label>
-      <div class="error" id="login-error"></div><button class="primary full" id="login-button">Login</button>
+      <div class="error" id="login-error"></div>
+      <button class="primary full" id="login-button">Login</button>
     </div>
     <div class="login-panel" id="login-clock-panel" hidden>
       <h1>Employee Time Clock</h1><p>Enter your employee code to clock in, take breaks, or clock out.</p>
@@ -130,15 +139,22 @@ button,input,select{font:inherit}button{cursor:pointer}
     </div>
     <div class="categories" id="categories"></div><div class="products" id="products"></div>
   </div>
-  <aside class="order"><div class="order-head"><div><h2>Current order</h2><small class="muted" id="order-number"></small></div><button class="small danger" id="void-order">Void order</button></div>
-    <div class="cart" id="cart"></div><div class="order-foot"><div class="sum"><span>Subtotal</span><b id="subtotal">₱0.00</b></div><div class="sum total"><span>Total</span><b id="total">₱0.00</b></div><button class="primary full" id="checkout" disabled>Charge ₱0.00</button></div>
+  <aside class="order">
+    <div class="order-head"><div><h2>Current order</h2><small class="muted" id="order-number"></small></div><button class="small danger" id="void-order">Void order</button></div>
+    <div class="cart" id="cart"></div>
+    <div class="order-foot"><div class="sum"><span>Subtotal</span><b id="subtotal">₱0.00</b></div><div class="sum total"><span>Total</span><b id="total">₱0.00</b></div><button class="primary full" id="checkout" disabled>Charge ₱0.00</button></div>
   </aside></div>
 </section>
 
-<section class="view" id="history-view"><h1>Sales History</h1><p id="history-summary"></p><div id="history-list"></div><h3>Misc expenses</h3><div id="history-expenses"></div><h3>Voids</h3><div id="void-list"></div></section>
+<section class="view" id="history-view">
+  <h1>Sales History</h1><p id="history-summary"></p><div id="history-list"></div>
+  <h3>Misc expenses</h3><div id="history-expenses"></div><h3>Voids</h3><div id="void-list"></div>
+</section>
 
 <section class="view" id="eod-view">
-  <div class="heading"><div><h1>End-of-Day Sales Report</h1><p id="eod-date"></p></div><div><label class="label">Report date</label><input class="field" type="date" id="report-date"><button class="plain" id="print-eod">Print</button><button class="primary" id="export-eod">Download CSV</button></div></div>
+  <div class="heading"><div><h1>End-of-Day Sales Report</h1><p id="eod-date"></p></div>
+    <div><label class="label">Report date</label><input class="field" type="date" id="report-date"><button class="plain" id="print-eod">Print</button><button class="primary" id="export-eod">Download CSV</button></div>
+  </div>
   <div class="report-grid" id="eod-stats"></div>
   <div class="card"><h3>Completed sales</h3><div class="table-wrap"><table class="report-table"><thead><tr><th>Time</th><th>Order</th><th>Employee</th><th>Payment</th><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody id="eod-rows"></tbody><tfoot id="eod-foot"></tfoot></table></div></div>
   <div class="card"><h3>Misc expenses (cash out)</h3><div class="table-wrap"><table class="report-table"><thead><tr><th>Time</th><th>Description</th><th>Recorded by</th><th>Authorized by</th><th>Amount</th></tr></thead><tbody id="eod-expense-rows"></tbody><tfoot id="eod-expense-foot"></tfoot></table></div></div>
@@ -147,7 +163,8 @@ button,input,select{font:inherit}button{cursor:pointer}
 
 <section class="view" id="timeclock-view">
   <h1>Employee Time Clock</h1><p>Clock in, record breaks and lunch, or clock out.</p>
-  <div class="card"><label class="label">Employee Code / ID<input class="field" id="inside-clock-code" autocomplete="off"></label>
+  <div class="card">
+    <label class="label">Employee Code / ID<input class="field" id="inside-clock-code" autocomplete="off"></label>
     <p class="muted" id="inside-clock-status">Enter your code to view your current status.</p>
     <div class="error" id="inside-clock-error"></div><div class="timeclock-actions" id="inside-clock-actions"></div>
   </div>
@@ -165,8 +182,28 @@ button,input,select{font:inherit}button{cursor:pointer}
 
 <section class="view" id="admin-view">
   <h1>Admin · Management</h1><div class="admin-grid">
-  <div class="card"><h3 id="employee-title">Add employee</h3><form id="employee-form"><input type="hidden" id="edit-code"><label class="label">Name<input class="field" id="employee-name" required></label><label class="label">Role<select class="field" id="employee-role"><option>cashier</option><option>manager</option><option>admin</option></select></label><label class="label">Code / ID<input class="field" id="employee-code" required></label><div class="actions"><button class="primary" id="employee-save">Add employee</button><button type="button" class="plain" id="employee-cancel" hidden>Cancel</button></div></form><div id="employee-list"></div></div>
-  <div class="card"><h3 id="product-title">Add product</h3><form id="product-form"><input type="hidden" id="edit-product"><label class="label">Name<input class="field" id="product-name" required></label><label class="label">Category<select class="field" id="product-category"><option>Drinks</option><option>Snacks</option><option>Other</option></select></label><label class="label">Emoji<input class="field" id="product-emoji" value="🍽️"></label><label class="label">Piece price<input class="field" id="piece-price" type="number" min="0" step=".01" required></label><label class="label">Bundle quantity (0 none)<input class="field" id="bundle-qty" type="number" min="0" value="0"></label><label class="label">Bundle price<input class="field" id="bundle-price" type="number" min="0" step=".01" value="0"></label><label class="label">Stock quantity<input class="field" id="stock-qty" type="number" min="0" value="0"></label><label class="label">Unit<input class="field" id="product-unit" value="piece"></label><label class="label"><input type="checkbox" id="product-available" checked> Available in registry</label><div class="actions"><button class="primary" id="product-save">Add product</button><button type="button" class="plain" id="product-cancel" hidden>Cancel</button></div></form></div>
+  <div class="card"><h3 id="employee-title">Add employee</h3>
+    <form id="employee-form"><input type="hidden" id="edit-code">
+      <label class="label">Name<input class="field" id="employee-name" required></label>
+      <label class="label">Role<select class="field" id="employee-role"><option value="cashier">cashier</option><option value="manager">manager</option><option value="admin">admin</option><option value="staff">staff</option></select></label>
+      <label class="label">Code / ID<input class="field" id="employee-code" required></label>
+      <div class="actions"><button class="primary" id="employee-save">Add employee</button><button type="button" class="plain" id="employee-cancel" hidden>Cancel</button></div>
+    </form><div id="employee-list"></div>
+  </div>
+  <div class="card"><h3 id="product-title">Add product</h3>
+    <form id="product-form"><input type="hidden" id="edit-product">
+      <label class="label">Name<input class="field" id="product-name" required></label>
+      <label class="label">Category<select class="field" id="product-category"><option>Drinks</option><option>Snacks</option><option>Other</option></select></label>
+      <label class="label">Emoji<input class="field" id="product-emoji" value="🍽️"></label>
+      <label class="label">Piece price<input class="field" id="piece-price" type="number" min="0" step=".01" required></label>
+      <label class="label">Bundle quantity (0 none)<input class="field" id="bundle-qty" type="number" min="0" value="0"></label>
+      <label class="label">Bundle price<input class="field" id="bundle-price" type="number" min="0" step=".01" value="0"></label>
+      <label class="label">Stock quantity<input class="field" id="stock-qty" type="number" min="0" value="0"></label>
+      <label class="label">Unit<input class="field" id="product-unit" value="piece"></label>
+      <label class="label"><input type="checkbox" id="product-available" checked> Available in registry</label>
+      <div class="actions"><button class="primary" id="product-save">Add product</button><button type="button" class="plain" id="product-cancel" hidden>Cancel</button></div>
+    </form>
+  </div>
   <div class="card"><h3>Products</h3><div id="product-list"></div></div>
   </div>
 </section>
@@ -189,9 +226,9 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const localDay=d=>{const x=new Date(d);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
 const timeText=d=>d?new Date(d).toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'}):'—';
 const seed=[
-{id:'fruit-soda',name:"JK's Fruit Soda",desc:'12 oz ₱29 · 16 oz ₱39',category:'Drinks',emoji:'🥤',piecePrice:29,unit:'cup',type:'soda',stockQty:0},
-{id:'graham',name:'Graham Balls',desc:'1 piece ₱7 · 3 pieces ₱20',category:'Snacks',emoji:'🍡',piecePrice:7,bundleQty:3,bundlePrice:20,unit:'piece',stockQty:0},
-{id:'mini-donut',name:"JJ's Mini Donut",desc:'Currently unavailable',category:'Snacks',emoji:'🍩',piecePrice:0,unit:'piece',unavailable:true,stockQty:0}
+  {id:'fruit-soda',name:"JK's Fruit Soda",desc:'12 oz ₱29 · 16 oz ₱39',category:'Drinks',emoji:'🥤',piecePrice:29,unit:'cup',type:'soda',stockQty:0},
+  {id:'graham',name:'Graham Balls',desc:'1 piece ₱7 · 3 pieces ₱20',category:'Snacks',emoji:'🍡',piecePrice:7,bundleQty:3,bundlePrice:20,unit:'piece',stockQty:0},
+  {id:'mini-donut',name:"JJ's Mini Donut",desc:'Currently unavailable',category:'Snacks',emoji:'🍩',piecePrice:0,unit:'piece',unavailable:true,stockQty:0}
 ];
 function read(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}}
 let employees=read('jyairs-employees',[]),products=read('jyairs-products',null),sales=read('jyairs-sales',[]),voids=read('jyairs-voids',[]),expenses=read('jyairs-expenses',[]),attendance=read('jyairs-attendance',[]),orderCount=+(localStorage.getItem('jyairs-order-count')||0);
@@ -213,7 +250,9 @@ function clockStatusText(a){
   if(state==='break-end'||state==='lunch-end')return `Clocked in at ${timeText(a.clockIn)}; currently working.`;
   return a.clockOut?`Clocked out at ${timeText(a.clockOut)}.`:'Not clocked in.';
 }
-function makePunchButton(label,type,code){const b=document.createElement('button');b.className=type==='clock-out'?'plain danger':'primary';b.textContent=label;b.onclick=()=>punchClock(code,type);return b}
+function makePunchButton(label,type,code){
+  const b=document.createElement('button');b.className=type==='clock-out'?'plain danger':'primary';b.textContent=label;b.onclick=()=>punchClock(code,type);return b;
+}
 function renderClockControls(code,statusId,errorId,actionsId){
   const employee=findEmployee(code),status=$(statusId),error=$(errorId),actions=$(actionsId);
   actions.replaceChildren();error.textContent='';
@@ -224,7 +263,7 @@ function renderClockControls(code,statusId,errorId,actionsId){
   if(!shift){actions.append(makePunchButton('Clock In','clock-in',employee.code));return}
   if(state==='break-start'){actions.append(makePunchButton('End Break','break-end',employee.code));return}
   if(state==='lunch-start'){actions.append(makePunchButton('End Lunch','lunch-end',employee.code));return}
-  if(state==='clock-in'||state==='break-end'||state==='lunch-end'){
+  if(['clock-in','break-end','lunch-end'].includes(state)){
     actions.append(makePunchButton('Start Break','break-start',employee.code),makePunchButton('Start Lunch','lunch-start',employee.code),makePunchButton('Clock Out','clock-out',employee.code));
   }
 }
@@ -234,9 +273,8 @@ function refreshClockPanels(){
 }
 function punchClock(code,type){
   const employee=findEmployee(code);
-  if(!employee){toast('Employee code not found');return}
-  let shift=activeShift(employee.code);
-  const state=lastPunch(shift);
+  if(!employee){toast('Employee code not found');refreshClockPanels();return}
+  let shift=activeShift(employee.code),state=lastPunch(shift);
   const allowed={
     'clock-in':!shift,
     'break-start':!!shift&&['clock-in','break-end','lunch-end'].includes(state),
@@ -258,20 +296,31 @@ function punchClock(code,type){
 }
 $('login-tab-button').onclick=()=>{$('login-panel').hidden=false;$('login-clock-panel').hidden=true};
 $('clock-tab-button').onclick=()=>{$('login-panel').hidden=true;$('login-clock-panel').hidden=false;refreshClockPanels()};
-$('outside-clock-code').oninput=refreshClockPanels;$('inside-clock-code').oninput=refreshClockPanels;
+$('outside-clock-code').oninput=refreshClockPanels;
+$('inside-clock-code').oninput=refreshClockPanels;
 
 function login(){
   const e=findEmployee($('login-code').value);
   if(!e){$('login-error').textContent='Code / ID not found.';return}
+  if(String(e.role).toLowerCase()==='staff'){
+    $('login-error').textContent='Staff cannot access the POS. Use the Time Clock tab to punch in or out.';
+    return;
+  }
   user={name:e.name,role:e.role,code:e.code};sessionStorage.setItem('jyairs-user',JSON.stringify(user));
   $('login-screen').style.display='none';$('app').classList.add('active');refreshUser();showScreen('registry');
 }
-$('login-button').onclick=login;$('login-code').onkeydown=e=>{if(e.key==='Enter')login()};
+$('login-button').onclick=login;
+$('login-code').onkeydown=e=>{if(e.key==='Enter')login()};
 try{
   const u=JSON.parse(sessionStorage.getItem('jyairs-user')||'null'),e=u&&findEmployee(u.code);
-  if(e){user={name:e.name,role:e.role,code:e.code};$('login-screen').style.display='none';$('app').classList.add('active');refreshUser()}
-}catch{}
+  if(e&&String(e.role).toLowerCase()!=='staff'){
+    user={name:e.name,role:e.role,code:e.code};$('login-screen').style.display='none';$('app').classList.add('active');refreshUser();
+  }else if(e&&String(e.role).toLowerCase()==='staff'){
+    sessionStorage.removeItem('jyairs-user');
+  }
+}catch{sessionStorage.removeItem('jyairs-user')}
 $('logout').onclick=()=>{sessionStorage.removeItem('jyairs-user');location.reload()};
+
 function refreshUser(){
   $('user-info').textContent=`${user.name} · ${user.role}`;
   $('admin-tab').hidden=user.role!=='admin';
@@ -286,7 +335,9 @@ function showScreen(s){
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.screen===s));
   $(`${s}-view`).classList.add('active');
-  if(s==='history')renderHistory();if(s==='eod')renderEOD();if(s==='attendance')renderAttendance();
+  if(s==='history')renderHistory();
+  if(s==='eod')renderEOD();
+  if(s==='attendance')renderAttendance();
   if(s==='admin'){renderEmployees();renderProductList()}
 }
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>showScreen(t.dataset.screen));
@@ -446,22 +497,27 @@ function renderEmployees(){
   document.querySelectorAll('.del-e').forEach(b=>b.onclick=()=>{if(confirm('Delete employee?')){employees.splice(+b.dataset.i,1);localStorage.setItem('jyairs-employees',JSON.stringify(employees));renderEmployees()}});
 }
 $('employee-form').onsubmit=e=>{
-  e.preventDefault();const name=$('employee-name').value.trim(),role=$('employee-role').value,code=$('employee-code').value.trim(),old=$('edit-code').value;
+  e.preventDefault();
+  const name=$('employee-name').value.trim(),role=$('employee-role').value,code=$('employee-code').value.trim(),old=$('edit-code').value;
   if(!name||!code||employees.some(x=>norm(x.code)===norm(code)&&norm(x.code)!==norm(old))){toast('Invalid or duplicate code');return}
   if(old){const i=employees.findIndex(x=>norm(x.code)===norm(old));if(i>=0)employees[i]={...employees[i],name,role,code}}
   else employees.push({name,role,code});
   localStorage.setItem('jyairs-employees',JSON.stringify(employees));$('employee-form').reset();$('edit-code').value='';$('employee-title').textContent='Add employee';$('employee-save').textContent='Add employee';$('employee-cancel').hidden=true;renderEmployees();refreshClockPanels();
 };
 $('employee-cancel').onclick=()=>{$('employee-form').reset();$('edit-code').value='';$('employee-title').textContent='Add employee';$('employee-save').textContent='Add employee';$('employee-cancel').hidden=true};
-function resetProduct(){$('product-form').reset();$('edit-product').value='';$('product-available').checked=true;$('product-emoji').value='🍽️';$('bundle-qty').value=0;$('bundle-price').value=0;$('stock-qty').value=0;$('product-unit').value='piece';$('product-title').textContent='Add product';$('product-save').textContent='Add product';$('product-cancel').hidden=true}
+function resetProduct(){
+  $('product-form').reset();$('edit-product').value='';$('product-available').checked=true;$('product-emoji').value='🍽️';$('bundle-qty').value=0;$('bundle-price').value=0;$('stock-qty').value=0;$('product-unit').value='piece';$('product-title').textContent='Add product';$('product-save').textContent='Add product';$('product-cancel').hidden=true;
+}
 function renderProductList(){
   $('product-list').innerHTML=products.map((p,i)=>`<div class="row"><span><b>${esc(p.name)}</b><small>${esc(p.category)} · ${money(p.piecePrice)} / ${esc(p.unit||'piece')} · ${p.unavailable?'Unavailable':'Available'}${p.bundleQty>1?` · ${p.bundleQty} for ${money(p.bundlePrice)}`:''}</small></span><span><button class="small edit-p" data-i="${i}">Edit</button> <button class="small danger del-p" data-i="${i}">Delete</button></span></div>`).join('');
   document.querySelectorAll('.edit-p').forEach(b=>b.onclick=()=>{const p=products[+b.dataset.i];$('edit-product').value=p.id;$('product-name').value=p.name;$('product-category').value=p.category;$('product-emoji').value=p.emoji;$('piece-price').value=p.piecePrice;$('bundle-qty').value=p.bundleQty||0;$('bundle-price').value=p.bundlePrice||0;$('stock-qty').value=p.stockQty||0;$('product-unit').value=p.unit||'piece';$('product-available').checked=!p.unavailable;$('product-title').textContent='Edit product';$('product-save').textContent='Save changes';$('product-cancel').hidden=false});
   document.querySelectorAll('.del-p').forEach(b=>b.onclick=()=>{if(confirm('Delete product?')){products.splice(+b.dataset.i,1);localStorage.setItem('jyairs-products',JSON.stringify(products));renderCategories();renderProducts();renderProductList()}});
 }
 $('product-form').onsubmit=e=>{
-  e.preventDefault();const id=$('edit-product').value,name=$('product-name').value.trim(),cat=$('product-category').value,emoji=$('product-emoji').value.trim()||'🍽️',piecePrice=+$('piece-price').value,bundleQty=+$('bundle-qty').value,bundlePrice=+$('bundle-price').value,stockQty=+$('stock-qty').value,unit=$('product-unit').value.trim()||'piece',unavailable=!$('product-available').checked;
-  if(!name)return;const desc=bundleQty>1?`1 ${unit} ${money(piecePrice)} · ${bundleQty} ${unit} ${money(bundlePrice)}`:`1 ${unit} ${money(piecePrice)}`;
+  e.preventDefault();
+  const id=$('edit-product').value,name=$('product-name').value.trim(),cat=$('product-category').value,emoji=$('product-emoji').value.trim()||'🍽️',piecePrice=+$('piece-price').value,bundleQty=+$('bundle-qty').value,bundlePrice=+$('bundle-price').value,stockQty=+$('stock-qty').value,unit=$('product-unit').value.trim()||'piece',unavailable=!$('product-available').checked;
+  if(!name)return;
+  const desc=bundleQty>1?`1 ${unit} ${money(piecePrice)} · ${bundleQty} ${unit} ${money(bundlePrice)}`:`1 ${unit} ${money(piecePrice)}`;
   if(id){const i=products.findIndex(p=>p.id===id);if(i>=0)products[i]={...products[i],name,category:cat,emoji,piecePrice,bundleQty,bundlePrice,stockQty,unit,desc,unavailable}}
   else products.push({id:'product-'+Date.now(),name,category:cat,emoji,piecePrice,bundleQty,bundlePrice,stockQty,unit,desc,unavailable});
   localStorage.setItem('jyairs-products',JSON.stringify(products));resetProduct();renderCategories();renderProducts();renderProductList();toast('Product saved');
@@ -470,7 +526,6 @@ $('product-cancel').onclick=resetProduct;
 function toast(m){$('toast').textContent=m;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2200)}
 function clock(){ $('clock').textContent=new Date().toLocaleString('en-PH',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}
 clock();setInterval(clock,30000);$('search').oninput=renderProducts;
-$('inside-clock-code').oninput=refreshClockPanels;
 renderCategories();renderProducts();renderCart();renderHistory();renderEOD();renderEmployees();renderProductList();renderAttendance();
 </script>
 </body>
