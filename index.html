@@ -23,17 +23,17 @@ button,input,select{font:inherit}button{cursor:pointer}
 .login-card h1{margin:20px 0 5px}.muted{color:var(--muted);font-size:13px}
 .error{min-height:18px;color:var(--red);font-size:12px}
 .login-tabs{display:flex;gap:8px;margin:20px 0 12px}.login-tabs button{flex:1}
-.login-panel[hidden]{display:none!important}
+.login-panel[hidden],.tab[hidden]{display:none!important}
 .app{display:none}.app.active{display:block}
-.topbar{height:66px;background:#fff;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:0 22px}
-.top-right{display:flex;gap:10px;align-items:center;font-size:13px}
+.topbar{min-height:66px;background:#fff;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:10px 22px;gap:12px}
+.top-right{display:flex;gap:10px;align-items:center;font-size:13px;flex-wrap:wrap}
 .tabs{display:flex;overflow:auto;background:#fff;border-bottom:1px solid var(--line);padding:0 18px}
 .tab{height:48px;padding:0 15px;border:0;border-bottom:3px solid transparent;background:none;font-weight:700;white-space:nowrap}
-.tab.active{color:var(--blue);border-color:var(--blue)}.tab[hidden]{display:none}
+.tab.active{color:var(--blue);border-color:var(--blue)}
 .main{max-width:1450px;margin:auto;padding:20px}
 .view{display:none}.view.active{display:block}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:18px}
-.heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:14px}
+.heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:14px;gap:12px}
 .heading h1{margin:0}.heading p{margin:5px 0;color:var(--muted);font-size:13px}
 .search{max-width:280px}
 .categories,.choices{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
@@ -76,20 +76,20 @@ button,input,select{font:inherit}button{cursor:pointer}
 .timeclock-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .timeclock-actions button{flex:1;min-width:130px}
 .attendance-summary{margin:8px 0 14px}
+.day-picks{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.day-picks label{font-size:13px}
 @media(max-width:850px){.layout{grid-template-columns:1fr}.order{position:static;height:410px}.main{padding:14px}}
-@media(max-width:600px){.heading{align-items:flex-start;flex-direction:column}.search{max-width:none}.products{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar{padding:0 12px}.top-right{gap:6px;font-size:11px}}
+@media(max-width:600px){.heading{align-items:flex-start;flex-direction:column}.search{max-width:none}.products{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar{padding:10px 12px}.top-right{gap:6px;font-size:11px}}
 @media print{
   body *{visibility:hidden!important}
-  body:not(.printing-receipt):not(.printing-attendance) #eod-view,
-  body:not(.printing-receipt):not(.printing-attendance) #eod-view *{visibility:visible!important}
-  body:not(.printing-receipt):not(.printing-attendance) #eod-view{display:block!important;position:absolute;inset:0;padding:10mm;background:#fff}
+  body.printing-eod #eod-view,body.printing-eod #eod-view *,
+  body.printing-attendance #attendance-view,body.printing-attendance #attendance-view *,
   body.printing-receipt #receipt-modal,body.printing-receipt #receipt-modal *{visibility:visible!important}
+  body.printing-eod #eod-view,body.printing-attendance #attendance-view{display:block!important;position:absolute;inset:0;padding:10mm;background:#fff}
+  body.printing-attendance #attendance-controls{display:none!important}
   body.printing-receipt #receipt-modal{display:grid!important;position:absolute;inset:0;padding:0;background:#fff}
   body.printing-receipt #receipt-modal .modal{width:80mm;max-height:none;overflow:visible;margin:auto;padding:5mm;border:0;border-radius:0}
   body.printing-receipt .receipt-actions{display:none!important}
-  body.printing-attendance #attendance-view,body.printing-attendance #attendance-view *{visibility:visible!important}
-  body.printing-attendance #attendance-view{display:block!important;position:absolute;inset:0;padding:10mm;background:#fff}
-  body.printing-attendance #attendance-controls,body.printing-attendance .tabs,body.printing-attendance .topbar{display:none!important}
 }
 </style>
 </head>
@@ -105,15 +105,13 @@ button,input,select{font:inherit}button{cursor:pointer}
     <div class="login-panel" id="login-panel">
       <h1>Employee login</h1><p>Enter your employee Code / ID.</p>
       <label class="label">Code / ID<input class="field" id="login-code" autocomplete="off"></label>
-      <div class="error" id="login-error"></div>
-      <button class="primary full" id="login-button">Login</button>
+      <div class="error" id="login-error"></div><button class="primary full" id="login-button">Login</button>
     </div>
     <div class="login-panel" id="login-clock-panel" hidden>
-      <h1>Employee Time Clock</h1><p>Enter your employee code to clock in, take breaks, or clock out.</p>
+      <h1>Employee Time Clock</h1><p>Enter your employee code to punch in or out.</p>
       <label class="label">Employee Code / ID<input class="field" id="outside-clock-code" autocomplete="off"></label>
       <div class="muted" id="outside-clock-status">Enter your code to view your current status.</div>
-      <div class="error" id="outside-clock-error"></div>
-      <div class="timeclock-actions" id="outside-clock-actions"></div>
+      <div class="error" id="outside-clock-error"></div><div class="timeclock-actions" id="outside-clock-actions"></div>
     </div>
   </div>
 </section>
@@ -128,7 +126,7 @@ button,input,select{font:inherit}button{cursor:pointer}
   <button class="tab" data-screen="history">Sales History</button>
   <button class="tab" data-screen="eod">EOD Report</button>
   <button class="tab" data-screen="timeclock">Time Clock</button>
-  <button class="tab" id="attendance-tab" data-screen="attendance" hidden>Attendance</button>
+  <button class="tab" id="attendance-tab" data-screen="attendance" hidden>Attendance & Pay</button>
   <button class="tab" id="admin-tab" data-screen="admin" hidden>Admin</button>
 </nav>
 <main class="main">
@@ -163,54 +161,79 @@ button,input,select{font:inherit}button{cursor:pointer}
 
 <section class="view" id="timeclock-view">
   <h1>Employee Time Clock</h1><p>Clock in, record breaks and lunch, or clock out.</p>
-  <div class="card">
-    <label class="label">Employee Code / ID<input class="field" id="inside-clock-code" autocomplete="off"></label>
+  <div class="card"><label class="label">Employee Code / ID<input class="field" id="inside-clock-code" autocomplete="off"></label>
     <p class="muted" id="inside-clock-status">Enter your code to view your current status.</p>
     <div class="error" id="inside-clock-error"></div><div class="timeclock-actions" id="inside-clock-actions"></div>
   </div>
 </section>
 
 <section class="view" id="attendance-view">
-  <div class="heading"><div><h1>Employee Attendance</h1><p>Clock punches are stored separately from sales and EOD reports.</p></div></div>
+  <div class="heading"><div><h1>Employee Attendance & Pay Estimate</h1><p>Review punches against each employee’s Admin schedule and wage reference.</p></div></div>
   <div id="attendance-controls" class="card">
     <label class="label">Attendance date<input class="field" type="date" id="attendance-date"></label>
     <div class="actions"><button class="plain" id="print-attendance">Print attendance</button><button class="primary" id="export-attendance">Download CSV</button></div>
   </div>
   <p class="muted attendance-summary" id="attendance-summary"></p>
-  <div class="card table-wrap"><table class="report-table"><thead><tr><th>Employee</th><th>Clock in</th><th>Break start</th><th>Break end</th><th>Lunch start</th><th>Lunch end</th><th>Clock out</th><th>Status</th></tr></thead><tbody id="attendance-rows"></tbody></table></div>
+  <div class="card table-wrap"><table class="report-table">
+    <thead><tr><th>Employee</th><th>Clock in</th><th>Break start</th><th>Break end</th><th>Lunch start</th><th>Lunch end</th><th>Clock out</th><th>Status</th><th>Late</th><th>Over break</th><th>Over lunch</th><th>Overtime</th><th>Est. pay</th></tr></thead>
+    <tbody id="attendance-rows"></tbody>
+  </table></div>
 </section>
 
 <section class="view" id="admin-view">
-  <h1>Admin · Management</h1><div class="admin-grid">
-  <div class="card"><h3 id="employee-title">Add employee</h3>
-    <form id="employee-form"><input type="hidden" id="edit-code">
-      <label class="label">Name<input class="field" id="employee-name" required></label>
-      <label class="label">Role<select class="field" id="employee-role"><option value="cashier">cashier</option><option value="manager">manager</option><option value="admin">admin</option><option value="staff">staff</option></select></label>
-      <label class="label">Code / ID<input class="field" id="employee-code" required></label>
-      <div class="actions"><button class="primary" id="employee-save">Add employee</button><button type="button" class="plain" id="employee-cancel" hidden>Cancel</button></div>
-    </form><div id="employee-list"></div>
-  </div>
-  <div class="card"><h3 id="product-title">Add product</h3>
-    <form id="product-form"><input type="hidden" id="edit-product">
-      <label class="label">Name<input class="field" id="product-name" required></label>
-      <label class="label">Category<select class="field" id="product-category"><option>Drinks</option><option>Snacks</option><option>Other</option></select></label>
-      <label class="label">Emoji<input class="field" id="product-emoji" value="🍽️"></label>
-      <label class="label">Piece price<input class="field" id="piece-price" type="number" min="0" step=".01" required></label>
-      <label class="label">Bundle quantity (0 none)<input class="field" id="bundle-qty" type="number" min="0" value="0"></label>
-      <label class="label">Bundle price<input class="field" id="bundle-price" type="number" min="0" step=".01" value="0"></label>
-      <label class="label">Stock quantity<input class="field" id="stock-qty" type="number" min="0" value="0"></label>
-      <label class="label">Unit<input class="field" id="product-unit" value="piece"></label>
-      <label class="label"><input type="checkbox" id="product-available" checked> Available in registry</label>
-      <div class="actions"><button class="primary" id="product-save">Add product</button><button type="button" class="plain" id="product-cancel" hidden>Cancel</button></div>
-    </form>
-  </div>
-  <div class="card"><h3>Products</h3><div id="product-list"></div></div>
+  <h1>Admin · Management</h1>
+  <div class="admin-grid">
+    <div class="card">
+      <h3 id="employee-title">Add employee</h3>
+      <form id="employee-form"><input type="hidden" id="edit-code">
+        <label class="label">Name<input class="field" id="employee-name" required></label>
+        <label class="label">Role<select class="field" id="employee-role"><option value="cashier">cashier</option><option value="manager">manager</option><option value="admin">admin</option><option value="staff">staff</option></select></label>
+        <label class="label">Code / ID<input class="field" id="employee-code" required></label>
+        <div class="actions"><button class="primary" id="employee-save">Add employee</button><button type="button" class="plain" id="employee-cancel" hidden>Cancel</button></div>
+      </form><div id="employee-list"></div>
+    </div>
+
+    <div class="card">
+      <h3>Employee schedule & pay settings</h3>
+      <label class="label">Employee<select class="field" id="schedule-employee"></select></label>
+      <div class="day-picks" id="schedule-days">
+        <label><input type="checkbox" value="1"> Mon</label><label><input type="checkbox" value="2"> Tue</label>
+        <label><input type="checkbox" value="3"> Wed</label><label><input type="checkbox" value="4"> Thu</label>
+        <label><input type="checkbox" value="5"> Fri</label><label><input type="checkbox" value="6"> Sat</label>
+        <label><input type="checkbox" value="0"> Sun</label>
+      </div>
+      <label class="label">Scheduled start<input class="field" id="schedule-start" type="time"></label>
+      <label class="label">Scheduled end<input class="field" id="schedule-end" type="time"></label>
+      <label class="label">Allowed break (minutes)<input class="field" id="schedule-break" type="number" min="0" value="15"></label>
+      <label class="label">Allowed lunch (minutes)<input class="field" id="schedule-lunch" type="number" min="0" value="60"></label>
+      <label class="label">Late grace period (minutes)<input class="field" id="schedule-grace" type="number" min="0" value="0"></label>
+      <label class="label">Daily wage reference (₱)<input class="field" id="daily-wage-reference" type="number" min="0" step=".01" value="582"></label>
+      <label class="label">Overtime multiplier<input class="field" id="overtime-multiplier" type="number" min="1" step=".01" value="1.25"></label>
+      <button class="primary full" id="save-schedule" type="button">Save schedule</button>
+      <p class="muted">Pay is an estimate based on entered settings and punches, not a payroll determination.</p>
+    </div>
+
+    <div class="card"><h3 id="product-title">Add product</h3>
+      <form id="product-form"><input type="hidden" id="edit-product">
+        <label class="label">Name<input class="field" id="product-name" required></label>
+        <label class="label">Category<select class="field" id="product-category"><option>Drinks</option><option>Snacks</option><option>Other</option></select></label>
+        <label class="label">Emoji<input class="field" id="product-emoji" value="🍽️"></label>
+        <label class="label">Piece price<input class="field" id="piece-price" type="number" min="0" step=".01" required></label>
+        <label class="label">Bundle quantity (0 none)<input class="field" id="bundle-qty" type="number" min="0" value="0"></label>
+        <label class="label">Bundle price<input class="field" id="bundle-price" type="number" min="0" step=".01" value="0"></label>
+        <label class="label">Stock quantity<input class="field" id="stock-qty" type="number" min="0" value="0"></label>
+        <label class="label">Unit<input class="field" id="product-unit" value="piece"></label>
+        <label class="label"><input type="checkbox" id="product-available" checked> Available in registry</label>
+        <div class="actions"><button class="primary" id="product-save">Add product</button><button type="button" class="plain" id="product-cancel" hidden>Cancel</button></div>
+      </form>
+    </div>
+    <div class="card"><h3>Products</h3><div id="product-list"></div></div>
   </div>
 </section>
 </main></div>
 
 <div class="modal-bg" id="product-modal"><div class="modal"><h2 id="product-modal-title"></h2><div id="product-options"></div><button class="plain full" id="product-close">Cancel</button></div></div>
-<div class="modal-bg" id="expense-modal"><div class="modal"><h2>Record miscellaneous expense</h2><p class="muted">This records cash taken from the drawer and deducts it from the day's cash balance.</p><label class="label">What was purchased?<input class="field" id="expense-description" placeholder="e.g. Ice cubes" maxlength="100"></label><label class="label">Amount (₱)<input class="field" id="expense-amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00"></label><label class="label">Manager/Admin Code<input class="field" id="expense-code" autocomplete="off"></label><div class="error" id="expense-error"></div><div class="actions"><button class="plain" id="expense-cancel">Cancel</button><button class="primary" id="expense-save">Record expense</button></div></div></div>
+<div class="modal-bg" id="expense-modal"><div class="modal"><h2>Record miscellaneous expense</h2><p class="muted">Records cash taken from the drawer.</p><label class="label">Description<input class="field" id="expense-description" maxlength="100"></label><label class="label">Amount (₱)<input class="field" id="expense-amount" type="number" min=".01" step=".01"></label><label class="label">Manager/Admin Code<input class="field" id="expense-code" autocomplete="off"></label><div class="error" id="expense-error"></div><div class="actions"><button class="plain" id="expense-cancel">Cancel</button><button class="primary" id="expense-save">Record expense</button></div></div></div>
 <div class="modal-bg" id="payment-modal"><div class="modal"><h2>Payment</h2><div class="pay-total"><span>Amount due</span><b id="due-amount"></b></div><div class="choices"><button class="choice" data-method="cash">Cash</button><button class="choice" data-method="qr">QR payment</button></div><div id="cash-fields" hidden><label class="label">Cash received<input class="field" id="cash-input" type="number" min="0"></label><div class="choices"><button class="choice" data-cash="50">₱50</button><button class="choice" data-cash="100">₱100</button><button class="choice" data-cash="500">₱500</button><button class="choice" data-cash="1000">₱1,000</button></div><div class="sum"><span>Change</span><b id="change-amount"></b></div></div><div id="qr-fields" hidden><label><input type="checkbox" id="qr-confirmed"> Payment received</label></div><div class="actions"><button class="plain" id="payment-cancel">Back</button><button class="primary" id="complete-sale" disabled>Complete sale</button></div></div></div>
 <div class="modal-bg" id="void-modal"><div class="modal"><h2>Authorize void</h2><label class="label">Reason<select class="field" id="void-reason"><option value="">Select reason</option><option>Customer cancelled</option><option>Wrong item punched</option><option>Wrong size or flavor</option><option>Double entry</option><option>Other</option></select></label><label class="label">Manager/Admin Code<input class="field" id="void-code"></label><div class="error" id="void-error"></div><div class="actions"><button class="plain" id="void-cancel">Cancel</button><button class="primary" id="void-confirm" disabled>Confirm void</button></div></div></div>
 <div class="modal-bg" id="auth-modal"><div class="modal"><h2>Manager/Admin authorization</h2><label class="label">Code / ID<input class="field" id="auth-code"></label><div class="error" id="auth-error"></div><div class="actions"><button class="plain" id="auth-cancel">Cancel</button><button class="primary" id="auth-confirm">Continue</button></div></div></div>
@@ -225,6 +248,7 @@ const norm=s=>String(s||'').trim().toUpperCase();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const localDay=d=>{const x=new Date(d);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
 const timeText=d=>d?new Date(d).toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'}):'—';
+const DEFAULT_DAILY_WAGE=582,DEFAULT_OT_MULTIPLIER=1.25;
 const seed=[
   {id:'fruit-soda',name:"JK's Fruit Soda",desc:'12 oz ₱29 · 16 oz ₱39',category:'Drinks',emoji:'🥤',piecePrice:29,unit:'cup',type:'soda',stockQty:0},
   {id:'graham',name:'Graham Balls',desc:'1 piece ₱7 · 3 pieces ₱20',category:'Snacks',emoji:'🍡',piecePrice:7,bundleQty:3,bundlePrice:20,unit:'piece',stockQty:0},
@@ -232,12 +256,13 @@ const seed=[
 ];
 function read(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}}
 let employees=read('jyairs-employees',[]),products=read('jyairs-products',null),sales=read('jyairs-sales',[]),voids=read('jyairs-voids',[]),expenses=read('jyairs-expenses',[]),attendance=read('jyairs-attendance',[]),orderCount=+(localStorage.getItem('jyairs-order-count')||0);
-let user=null,cart=new Map(),category='All',pendingProduct=null,sodaSize=0,sodaFlavor='',nata=0,paymentMethod='',voidTarget=null,authAction='',eodAuthGranted=false,toastTimer;
+let user=null,cart=new Map(),category='All',sodaSize=0,sodaFlavor='',nata=0,paymentMethod='',voidTarget=null,authAction='',eodAuthGranted=false,toastTimer;
 if(!Array.isArray(employees))employees=[];
 if(!Array.isArray(products)){products=seed;localStorage.setItem('jyairs-products',JSON.stringify(products))}
 if(!Array.isArray(sales))sales=[];if(!Array.isArray(voids))voids=[];if(!Array.isArray(expenses))expenses=[];if(!Array.isArray(attendance))attendance=[];
 if(!employees.some(e=>e&&e.role==='admin')){employees.unshift({name:'Administrator',role:'admin',code:'ADMIN001'});localStorage.setItem('jyairs-employees',JSON.stringify(employees))}
 const findEmployee=c=>employees.find(e=>norm(e.code)===norm(c));
+function saveEmployees(){localStorage.setItem('jyairs-employees',JSON.stringify(employees))}
 function saveAttendance(){localStorage.setItem('jyairs-attendance',JSON.stringify(attendance))}
 function activeShift(code){return attendance.slice().reverse().find(a=>norm(a.employeeCode)===norm(code)&&!a.clockOut)}
 function lastPunch(a){return a?.punches?.at(-1)?.type||''}
@@ -296,31 +321,22 @@ function punchClock(code,type){
 }
 $('login-tab-button').onclick=()=>{$('login-panel').hidden=false;$('login-clock-panel').hidden=true};
 $('clock-tab-button').onclick=()=>{$('login-panel').hidden=true;$('login-clock-panel').hidden=false;refreshClockPanels()};
-$('outside-clock-code').oninput=refreshClockPanels;
-$('inside-clock-code').oninput=refreshClockPanels;
-
+$('outside-clock-code').oninput=refreshClockPanels;$('inside-clock-code').oninput=refreshClockPanels;
 function login(){
   const e=findEmployee($('login-code').value);
   if(!e){$('login-error').textContent='Code / ID not found.';return}
-  if(String(e.role).toLowerCase()==='staff'){
-    $('login-error').textContent='Staff cannot access the POS. Use the Time Clock tab to punch in or out.';
-    return;
-  }
+  if(String(e.role).toLowerCase()==='staff'){$('login-error').textContent='Staff cannot access the POS. Use the Time Clock tab.';return}
   user={name:e.name,role:e.role,code:e.code};sessionStorage.setItem('jyairs-user',JSON.stringify(user));
   $('login-screen').style.display='none';$('app').classList.add('active');refreshUser();showScreen('registry');
 }
-$('login-button').onclick=login;
-$('login-code').onkeydown=e=>{if(e.key==='Enter')login()};
+$('login-button').onclick=login;$('login-code').onkeydown=e=>{if(e.key==='Enter')login()};
 try{
   const u=JSON.parse(sessionStorage.getItem('jyairs-user')||'null'),e=u&&findEmployee(u.code);
   if(e&&String(e.role).toLowerCase()!=='staff'){
     user={name:e.name,role:e.role,code:e.code};$('login-screen').style.display='none';$('app').classList.add('active');refreshUser();
-  }else if(e&&String(e.role).toLowerCase()==='staff'){
-    sessionStorage.removeItem('jyairs-user');
-  }
+  }else if(u)sessionStorage.removeItem('jyairs-user');
 }catch{sessionStorage.removeItem('jyairs-user')}
 $('logout').onclick=()=>{sessionStorage.removeItem('jyairs-user');location.reload()};
-
 function refreshUser(){
   $('user-info').textContent=`${user.name} · ${user.role}`;
   $('admin-tab').hidden=user.role!=='admin';
@@ -329,26 +345,21 @@ function refreshUser(){
 function showScreen(s){
   if(s==='admin'&&user?.role!=='admin'){toast('Admin access only');return}
   if(s==='attendance'&&!['manager','admin'].includes(user?.role)){toast('Manager or Admin access only');return}
-  if(s==='eod'&&user?.role==='cashier'&&!eodAuthGranted){
-    authAction='eod';$('auth-code').value='';$('auth-error').textContent='';$('auth-modal').classList.add('open');return;
-  }
+  if(s==='eod'&&user?.role==='cashier'&&!eodAuthGranted){authAction='eod';$('auth-code').value='';$('auth-error').textContent='';$('auth-modal').classList.add('open');return}
   document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.screen===s));
   $(`${s}-view`).classList.add('active');
-  if(s==='history')renderHistory();
-  if(s==='eod')renderEOD();
-  if(s==='attendance')renderAttendance();
-  if(s==='admin'){renderEmployees();renderProductList()}
+  if(s==='history')renderHistory();if(s==='eod')renderEOD();if(s==='attendance')renderAttendance();
+  if(s==='admin'){renderEmployees();renderProductList();renderScheduleEditor()}
 }
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>showScreen(t.dataset.screen));
 $('auth-cancel').onclick=()=>{$('auth-modal').classList.remove('open');$('auth-code').value='';$('auth-error').textContent='';authAction=''};
 $('auth-confirm').onclick=()=>{
   const e=findEmployee($('auth-code').value);
   if(!e||!['manager','admin'].includes(e.role)){$('auth-error').textContent='Manager or Admin required';return}
-  $('auth-modal').classList.remove('open');$('auth-code').value='';$('auth-error').textContent='';
+  $('auth-modal').classList.remove('open');
   if(authAction==='eod'){eodAuthGranted=true;showScreen('eod');eodAuthGranted=false;authAction=''}
 };
-
 function renderCategories(){
   const c=['All',...new Set(products.map(p=>p.category||'Other'))];
   $('categories').innerHTML=c.map(x=>`<button class="category ${x===category?'active':''}" data-cat="${esc(x)}">${esc(x)}</button>`).join('');
@@ -360,7 +371,7 @@ function renderProducts(){
   document.querySelectorAll('[data-id]:not(:disabled)').forEach(b=>b.onclick=()=>openProduct(products.find(p=>p.id===b.dataset.id)));
 }
 function openProduct(p){
-  pendingProduct=p;$('product-modal-title').textContent=p.name;if(p.unavailable)return;
+  $('product-modal-title').textContent=p.name;if(p.unavailable)return;
   if(p.type==='soda'){sodaSize=0;sodaFlavor='';nata=0;renderSoda(p)}
   else{
     $('product-options').innerHTML=`<div class="choices"><button class="choice" data-pick="piece" data-price="${p.piecePrice}" data-units="1">1 ${esc(p.unit||'piece')} · ${money(p.piecePrice)}</button>${+p.bundleQty>1?`<button class="choice" data-pick="bundle" data-price="${p.bundlePrice}" data-units="${p.bundleQty}">${p.bundleQty} ${esc(p.unit||'piece')} bundle · ${money(p.bundlePrice)}</button>`:''}</div>`;
@@ -370,7 +381,7 @@ function openProduct(p){
 }
 function renderSoda(p){
   const flavors=['Green Apple','Strawberry','Blueberry','Lychee'];
-  $('product-options').innerHTML=`<div class="choice-title">Size</div><div class="choices">${[12,16].map(s=>`<button class="choice ${sodaSize===s?'selected':''}" data-size="${s}">${s} oz · ${money(s===12?29:39)}</button>`).join('')}</div><div class="choice-title">Flavor</div><div class="choices">${flavors.map(f=>`<button class="choice ${sodaFlavor===f?'selected':''}" data-flavor="${f}">${f}</button>`).join('')}</div><div class="choice-title">Rainbow nata · ₱5 per scoop</div><div class="addon"><button id="nata-minus">−</button><b id="nata-count">${nata}</b><button id="nata-plus">+</button></div><div class="pay-total"><span>Item price</span><b>${money((sodaSize===16?39:sodaSize===12?29:0)+nata*5)}</b></div><button class="primary full" id="add-soda" ${!sodaSize||!sodaFlavor?'disabled':''}>Add to order</button>`;
+  $('product-options').innerHTML=`<div class="choice-title">Size</div><div class="choices">${[12,16].map(s=>`<button class="choice ${sodaSize===s?'selected':''}" data-size="${s}">${s} oz · ${money(s===12?29:39)}</button>`).join('')}</div><div class="choice-title">Flavor</div><div class="choices">${flavors.map(f=>`<button class="choice ${sodaFlavor===f?'selected':''}" data-flavor="${f}">${f}</button>`).join('')}</div><div class="choice-title">Rainbow nata · ₱5 per scoop</div><div class="addon"><button id="nata-minus">−</button><b>${nata}</b><button id="nata-plus">+</button></div><div class="pay-total"><span>Item price</span><b>${money((sodaSize===16?39:sodaSize===12?29:0)+nata*5)}</b></div><button class="primary full" id="add-soda" ${!sodaSize||!sodaFlavor?'disabled':''}>Add to order</button>`;
   document.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{sodaSize=+b.dataset.size;renderSoda(p)});
   document.querySelectorAll('[data-flavor]').forEach(b=>b.onclick=()=>{sodaFlavor=b.dataset.flavor;renderSoda(p)});
   $('nata-minus').onclick=()=>{nata=Math.max(0,nata-1);renderSoda(p)};$('nata-plus').onclick=()=>{nata++;renderSoda(p)};
@@ -378,7 +389,7 @@ function renderSoda(p){
 }
 $('product-close').onclick=()=>$('product-modal').classList.remove('open');
 function addProduct(p,variant,units,price,label=''){
-  const key=p.id+'-'+variant,i=cart.get(key)||{key,productId:p.id,name:label?`${p.name} · ${label}`:variant==='bundle'?`${p.name} · ${units} ${p.unit||'piece'} bundle`:`${p.name} · 1 ${p.unit||'piece'}`,emoji:p.emoji||'🍽️',price,qty:0,stockQty:+p.stockQty||0,units};
+  const key=p.id+'-'+variant,i=cart.get(key)||{key,name:label?`${p.name} · ${label}`:variant==='bundle'?`${p.name} · ${units} ${p.unit||'piece'} bundle`:`${p.name} · 1 ${p.unit||'piece'}`,emoji:p.emoji||'🍽️',price,qty:0,units};
   i.qty++;cart.set(key,i);renderCart();
 }
 function renderCart(){
@@ -390,7 +401,7 @@ function renderCart(){
   const total=items.reduce((n,i)=>n+i.price*i.qty,0);
   $('subtotal').textContent=$('total').textContent=money(total);$('checkout').textContent=`Charge ${money(total)}`;$('checkout').disabled=!items.length;
 }
-function openVoid(key=null){voidTarget=key;$('void-reason').value='';$('void-code').value='';$('void-error').textContent='';$('void-confirm').disabled=true;$('void-modal').classList.add('open')}
+function openVoid(key=null){voidTarget=key;$('void-reason').value='';$('void-code').value='';$('void-confirm').disabled=true;$('void-modal').classList.add('open')}
 $('void-order').onclick=()=>{if(cart.size)openVoid()};
 function validateVoid(){const e=findEmployee($('void-code').value);$('void-confirm').disabled=!$('void-reason').value||!e||!['manager','admin'].includes(e.role)}
 $('void-reason').onchange=validateVoid;$('void-code').oninput=validateVoid;
@@ -398,29 +409,29 @@ $('void-cancel').onclick=()=>{$('void-modal').classList.remove('open');voidTarge
 $('void-confirm').onclick=()=>{
   const e=findEmployee($('void-code').value);if(!e||!['manager','admin'].includes(e.role)||!$('void-reason').value)return;
   const items=voidTarget?[cart.get(voidTarget)].filter(Boolean):[...cart.values()];
-  if(!items.length){$('void-modal').classList.remove('open');voidTarget=null;return}
+  if(!items.length){$('void-modal').classList.remove('open');return}
   let item;
   if(voidTarget){const selected=items[0];item={name:selected.name,qty:1,amount:selected.price};selected.qty--;if(selected.qty<=0)cart.delete(voidTarget)}
   else{item={name:'Entire current order',qty:items.reduce((n,i)=>n+i.qty,0),amount:items.reduce((n,i)=>n+i.price*i.qty,0)};cart.clear()}
-  voids.unshift({date:new Date().toISOString(),reason:$('void-reason').value,item,orderNumber:orderCount+1,authorizedBy:{name:e.name,code:e.code}});
+  voids.unshift({date:new Date().toISOString(),reason:$('void-reason').value,item,orderNumber:orderCount+1,authorizedBy:{name:e.name}});
   localStorage.setItem('jyairs-voids',JSON.stringify(voids));$('void-modal').classList.remove('open');voidTarget=null;renderCart();renderHistory();renderEOD();toast('Void recorded');
 };
-function openExpense(){$('expense-description').value='';$('expense-amount').value='';$('expense-code').value='';$('expense-error').textContent='';$('expense-modal').classList.add('open');$('expense-description').focus()}
-$('add-expense').onclick=openExpense;$('expense-cancel').onclick=()=>$('expense-modal').classList.remove('open');
+$('add-expense').onclick=()=>{$('expense-description').value='';$('expense-amount').value='';$('expense-code').value='';$('expense-error').textContent='';$('expense-modal').classList.add('open')};
+$('expense-cancel').onclick=()=>$('expense-modal').classList.remove('open');
 $('expense-save').onclick=()=>{
   const description=$('expense-description').value.trim(),amount=Number($('expense-amount').value),authorized=findEmployee($('expense-code').value);
-  if(!description||!Number.isFinite(amount)||amount<=0){$('expense-error').textContent='Enter a description and an amount greater than zero.';return}
+  if(!description||amount<=0){$('expense-error').textContent='Enter description and amount.';return}
   if(!authorized||!['manager','admin'].includes(authorized.role)){$('expense-error').textContent='Valid Manager or Admin code required.';return}
-  const expense={id:'expense-'+Date.now(),date:new Date().toISOString(),description,amount,employee:{name:user?.name||'Unknown',code:user?.code||''},authorizedBy:{name:authorized.name,code:authorized.code},orderNumber:orderCount+1};
-  expenses.unshift(expense);localStorage.setItem('jyairs-expenses',JSON.stringify(expenses));$('expense-modal').classList.remove('open');renderHistory();renderEOD();toast('Cash expense recorded');
+  expenses.unshift({date:new Date().toISOString(),description,amount,employee:{name:user?.name||''},authorizedBy:{name:authorized.name},orderNumber:orderCount+1});
+  localStorage.setItem('jyairs-expenses',JSON.stringify(expenses));$('expense-modal').classList.remove('open');renderHistory();renderEOD();toast('Expense recorded');
 };
 function showReceipt(sale){
-  const itemRows=(sale.items||[]).map(item=>`<tr><td>${esc(item.name)}<br><small>${item.qty} × ${money(item.price)}</small></td><td style="text-align:right;white-space:nowrap">${money(item.price*item.qty)}</td></tr>`).join('');
-  $('receipt-content').innerHTML=`<div style="width:100%;max-width:300px;margin:auto;font:14px system-ui,sans-serif;color:#111"><h2 style="text-align:center;margin:5px 0">Jyair's Snacks and Treats</h2><p style="text-align:center;margin:5px 0">Receipt #${sale.number}</p><p style="text-align:center;margin:5px 0;font-size:12px">${new Date(sale.date).toLocaleString('en-PH')}</p><p style="text-align:center;margin:5px 0;font-size:12px">Cashier: ${esc(sale.employee?.name||'')}</p><table style="width:100%;border-collapse:collapse;margin:15px 0">${itemRows}<tr><td colspan="2" style="border-top:1px dashed #555;padding-top:8px"></td></tr><tr><td><b>Total</b></td><td style="text-align:right"><b>${money(sale.total)}</b></td></tr><tr><td>Payment</td><td style="text-align:right">${esc(String(sale.paymentMethod||'').toUpperCase())}</td></tr><tr><td>Cash received</td><td style="text-align:right">${money(sale.cash)}</td></tr><tr><td>Change</td><td style="text-align:right">${money(sale.change)}</td></tr></table><p style="text-align:center">Thank you!</p></div>`;
+  const rows=sale.items.map(i=>`<tr><td>${esc(i.name)}<br><small>${i.qty} × ${money(i.price)}</small></td><td style="text-align:right">${money(i.price*i.qty)}</td></tr>`).join('');
+  $('receipt-content').innerHTML=`<div style="max-width:300px;margin:auto"><h2 style="text-align:center">Jyair's Snacks and Treats</h2><p style="text-align:center">Receipt #${sale.number}<br>${new Date(sale.date).toLocaleString('en-PH')}<br>Cashier: ${esc(sale.employee.name)}</p><table style="width:100%">${rows}<tr><td><b>Total</b></td><td style="text-align:right"><b>${money(sale.total)}</b></td></tr><tr><td>Payment</td><td style="text-align:right">${esc(sale.paymentMethod)}</td></tr><tr><td>Cash</td><td style="text-align:right">${money(sale.cash)}</td></tr><tr><td>Change</td><td style="text-align:right">${money(sale.change)}</td></tr></table><p style="text-align:center">Thank you!</p></div>`;
   $('receipt-modal').classList.add('open');
 }
 $('receipt-close').onclick=()=>$('receipt-modal').classList.remove('open');
-$('receipt-print').onclick=()=>{document.body.classList.add('printing-receipt');window.onafterprint=()=>{document.body.classList.remove('printing-receipt');window.onafterprint=null};window.print()};
+$('receipt-print').onclick=()=>printWithClass('printing-receipt');
 function openPayment(){paymentMethod='';$('due-amount').textContent=$('total').textContent;$('cash-fields').hidden=true;$('qr-fields').hidden=true;$('complete-sale').disabled=true;$('payment-modal').classList.add('open')}
 function updatePayment(){
   const total=[...cart.values()].reduce((n,i)=>n+i.price*i.qty,0);
@@ -441,20 +452,20 @@ $('complete-sale').onclick=()=>{
 };
 function renderHistory(){
   $('history-summary').textContent=`${sales.length} completed sales · ${money(sales.reduce((n,s)=>n+Number(s.total||0),0))}`;
-  $('history-list').innerHTML=sales.length?sales.map(s=>`<div class="card"><b>Order #${s.number}</b> · ${new Date(s.date).toLocaleString()} · ${esc(s.employee?.name||'')} · ${esc(s.paymentMethod)}<br>${(s.items||[]).map(i=>`${i.qty} × ${esc(i.name)}`).join('<br>')}<br><b>${money(s.total)}</b></div>`).join(''):'<div class="card">No sales yet.</div>';
+  $('history-list').innerHTML=sales.length?sales.map(s=>`<div class="card"><b>Order #${s.number}</b> · ${new Date(s.date).toLocaleString()} · ${esc(s.employee?.name||'')} · ${esc(s.paymentMethod)}<br>${s.items.map(i=>`${i.qty} × ${esc(i.name)}`).join('<br>')}<br><b>${money(s.total)}</b></div>`).join(''):'<div class="card">No sales yet.</div>';
   $('history-expenses').innerHTML=expenses.length?expenses.map(x=>`<div class="card"><b>${esc(x.description)}</b> · ${money(x.amount)} · ${new Date(x.date).toLocaleString()} · Recorded by ${esc(x.employee?.name||'')} · Authorized by ${esc(x.authorizedBy?.name||'')}</div>`).join(''):'<p>No misc expenses recorded.</p>';
-  $('void-list').innerHTML=voids.length?voids.map(v=>`<div class="card"><b>${esc(v.item?.name||'')}</b> · ${v.item?.qty||1} unit(s) · ${money(v.item?.amount)} · ${esc(v.reason)} · Authorized by ${esc(v.authorizedBy?.name||'')}</div>`).join(''):'<p>No voids.</p>';
+  $('void-list').innerHTML=voids.length?voids.map(v=>`<div class="card"><b>${esc(v.item?.name||'')}</b> · ${money(v.item?.amount)} · ${esc(v.reason)} · Authorized by ${esc(v.authorizedBy?.name||'')}</div>`).join(''):'<p>No voids.</p>';
 }
 function reportData(){
   const day=$('report-date').value||localDay(new Date()),same=x=>localDay(x)===day;
   const ss=sales.filter(s=>same(s.date)),vs=voids.filter(v=>same(v.date)),es=expenses.filter(x=>same(x.date));
-  const lines=ss.flatMap(s=>(s.items||[]).map(item=>({sale:s,item})));
+  const lines=ss.flatMap(s=>s.items.map(item=>({sale:s,item})));
   const gross=ss.reduce((n,s)=>n+Number(s.total||0),0),cash=ss.filter(s=>s.paymentMethod==='cash').reduce((n,s)=>n+Number(s.total||0),0),qr=ss.filter(s=>s.paymentMethod==='qr').reduce((n,s)=>n+Number(s.total||0),0),expenseTotal=es.reduce((n,x)=>n+Number(x.amount||0),0),voidTotal=vs.reduce((n,v)=>n+Number(v.item?.amount||0),0);
   return{day,ss,vs,es,lines,gross,cash,qr,expenseTotal,voidTotal,net:gross-expenseTotal,cashAfterExpenses:cash-expenseTotal};
 }
 function renderEOD(){
   const r=reportData();$('eod-date').textContent=new Date(r.day+'T12:00:00').toLocaleDateString('en-PH',{dateStyle:'full'});
-  $('eod-stats').innerHTML=[['Transactions',r.ss.length],['Items sold',r.lines.reduce((n,x)=>n+(+x.item.qty||0),0)],['Gross sales',money(r.gross)],['Cash sales',money(r.cash)],['QR sales',money(r.qr)],['Misc expenses',money(r.expenseTotal)],['Cash after expenses',money(r.cashAfterExpenses)],['Net after expenses',money(r.net)],['Voids separate',`${r.vs.length} · ${money(r.voidTotal)}`]].map(([a,b])=>`<div class="stat"><span>${a}</span><strong>${b}</strong></div>`).join('');
+  $('eod-stats').innerHTML=[['Transactions',r.ss.length],['Items sold',r.lines.reduce((n,x)=>n+(+x.item.qty||0),0)],['Gross sales',money(r.gross)],['Cash sales',money(r.cash)],['QR sales',money(r.qr)],['Misc expenses',money(r.expenseTotal)],['Cash after expenses',money(r.cashAfterExpenses)],['Net after expenses',money(r.net)],['Voids separate',money(r.voidTotal)]].map(([a,b])=>`<div class="stat"><span>${a}</span><strong>${b}</strong></div>`).join('');
   $('eod-rows').innerHTML=r.lines.length?r.lines.map(({sale,item})=>`<tr><td>${timeText(sale.date)}</td><td>#${sale.number}</td><td>${esc(sale.employee?.name||'')}</td><td>${esc(sale.paymentMethod)}</td><td>${esc(item.name)}</td><td>${item.qty}</td><td>${money(item.price)}</td><td>${money(item.price*item.qty)}</td></tr>`).join(''):'<tr><td colspan="8">No sales.</td></tr>';
   $('eod-foot').innerHTML=`<tr><td colspan="5">GROSS SALES</td><td>${r.lines.reduce((n,x)=>n+(+x.item.qty||0),0)}</td><td></td><td>${money(r.gross)}</td></tr>`;
   $('eod-expense-rows').innerHTML=r.es.length?r.es.map(x=>`<tr><td>${timeText(x.date)}</td><td>${esc(x.description)}</td><td>${esc(x.employee?.name||'')}</td><td>${esc(x.authorizedBy?.name||'')}</td><td>${money(x.amount)}</td></tr>`).join(''):'<tr><td colspan="5">No expenses.</td></tr>';
@@ -462,39 +473,128 @@ function renderEOD(){
   $('eod-void-rows').innerHTML=r.vs.length?r.vs.map(v=>`<tr><td>${timeText(v.date)}</td><td>${v.orderNumber||''}</td><td>${esc(v.item?.name||'')}</td><td>${esc(v.reason||'')}</td><td>${esc(v.authorizedBy?.name||'')}</td><td>${money(v.item?.amount)}</td></tr>`).join(''):'<tr><td colspan="6">No voids.</td></tr>';
   $('eod-void-foot').innerHTML=`<tr><td colspan="5">TOTAL VOIDED</td><td>${money(r.voidTotal)}</td></tr>`;
 }
-$('report-date').value=localDay(new Date());$('report-date').onchange=renderEOD;$('print-eod').onclick=()=>window.print();
+$('report-date').value=localDay(new Date());$('report-date').onchange=renderEOD;
+$('print-eod').onclick=()=>printWithClass('printing-eod');
 $('export-eod').onclick=()=>{
   const r=reportData(),rows=[['Record type','Order','Time','Description / Item','Qty','Amount'],...r.lines.map(({sale,item})=>['Sale',sale.number,new Date(sale.date).toLocaleTimeString(),item.name,item.qty,item.price*item.qty]),...r.es.map(x=>['Expense',x.orderNumber||'',new Date(x.date).toLocaleTimeString(),x.description,1,-Number(x.amount)]),...r.vs.map(v=>['Void',v.orderNumber||'',new Date(v.date).toLocaleTimeString(),v.item?.name||'',v.item?.qty||1,-Number(v.item?.amount||0)])];
   downloadCSV('jyairs-eod.csv',rows);
 };
-function attendanceForDay(day){return attendance.filter(a=>localDay(a.clockIn)===day).sort((a,b)=>a.employeeName.localeCompare(b.employeeName))}
+
+/* Employee schedules and attendance/pay estimates */
+function scheduleFor(employee){return employee?.schedule||null}
+function renderScheduleEditor(){
+  const select=$('schedule-employee');if(!select)return;
+  const old=select.value;
+  select.innerHTML=employees.map(e=>`<option value="${esc(e.code)}">${esc(e.name)} · ${esc(e.code)}</option>`).join('');
+  if(employees.some(e=>e.code===old))select.value=old;
+  loadSelectedSchedule();
+}
+function loadSelectedSchedule(){
+  const employee=findEmployee($('schedule-employee').value),s=scheduleFor(employee)||{};
+  document.querySelectorAll('#schedule-days input[type=checkbox]').forEach(b=>b.checked=(s.days||[]).includes(Number(b.value)));
+  $('schedule-start').value=s.start||'09:00';$('schedule-end').value=s.end||'18:00';
+  $('schedule-break').value=s.breakMinutes??15;$('schedule-lunch').value=s.lunchMinutes??60;$('schedule-grace').value=s.graceMinutes??0;
+  $('daily-wage-reference').value=s.dailyWage??Number(localStorage.getItem('jyairs-daily-wage')||DEFAULT_DAILY_WAGE);
+  $('overtime-multiplier').value=s.overtimeMultiplier??Number(localStorage.getItem('jyairs-overtime-multiplier')||DEFAULT_OT_MULTIPLIER);
+}
+function saveSelectedSchedule(){
+  const employee=findEmployee($('schedule-employee').value);
+  if(!employee){toast('Add an employee before setting a schedule');return}
+  const dailyWage=Number($('daily-wage-reference').value),ot=Number($('overtime-multiplier').value);
+  if(!$('schedule-start').value||!$('schedule-end').value||dailyWage<=0||ot<1){toast('Check schedule and wage settings');return}
+  employee.schedule={
+    days:[...document.querySelectorAll('#schedule-days input:checked')].map(b=>Number(b.value)),
+    start:$('schedule-start').value,end:$('schedule-end').value,
+    breakMinutes:Math.max(0,Number($('schedule-break').value)||0),
+    lunchMinutes:Math.max(0,Number($('schedule-lunch').value)||0),
+    graceMinutes:Math.max(0,Number($('schedule-grace').value)||0),
+    dailyWage,overtimeMultiplier:ot
+  };
+  saveEmployees();localStorage.setItem('jyairs-daily-wage',String(dailyWage));localStorage.setItem('jyairs-overtime-multiplier',String(ot));
+  renderAttendance();toast('Schedule saved');
+}
+$('schedule-employee').onchange=loadSelectedSchedule;$('save-schedule').onclick=saveSelectedSchedule;
+function minutesBetween(a,b){
+  if(!a||!b)return 0;
+  let m=(new Date(b)-new Date(a))/60000;if(m<0)m+=1440;return Math.max(0,m);
+}
+function punchMinutes(shift,startType,endType){
+  let open=null,total=0;
+  for(const p of shift.punches||[]){
+    if(p.type===startType)open=p.time;
+    if(p.type===endType&&open){total+=minutesBetween(open,p.time);open=null}
+  }
+  if(open)total+=minutesBetween(open,new Date().toISOString());
+  return total;
+}
+function scheduledMinutes(shift,schedule){
+  if(!schedule?.start||!schedule?.end)return 8*60;
+  const d=new Date(shift.clockIn),[sh,sm]=schedule.start.split(':').map(Number),[eh,em]=schedule.end.split(':').map(Number);
+  const start=new Date(d);start.setHours(sh,sm,0,0);
+  const end=new Date(d);end.setHours(eh,em,0,0);if(end<=start)end.setDate(end.getDate()+1);
+  return Math.max(1,(end-start)/60000-(Number(schedule.breakMinutes)||0)-(Number(schedule.lunchMinutes)||0));
+}
+function attendanceMetrics(shift){
+  const employee=findEmployee(shift.employeeCode),s=scheduleFor(employee);
+  const dailyWage=Number(s?.dailyWage||localStorage.getItem('jyairs-daily-wage')||DEFAULT_DAILY_WAGE);
+  const otMultiplier=Number(s?.overtimeMultiplier||localStorage.getItem('jyairs-overtime-multiplier')||DEFAULT_OT_MULTIPLIER);
+  const breakTotal=punchMinutes(shift,'break-start','break-end'),lunchTotal=punchMinutes(shift,'lunch-start','lunch-end');
+  const overBreak=Math.max(0,breakTotal-(Number(s?.breakMinutes)||0)),overLunch=Math.max(0,lunchTotal-(Number(s?.lunchMinutes)||0));
+  let late=0;
+  if(s?.start){
+    const actual=new Date(shift.clockIn),[h,m]=s.start.split(':').map(Number),scheduled=new Date(actual);
+    scheduled.setHours(h,m,0,0);late=Math.max(0,(actual-scheduled)/60000-(Number(s.graceMinutes)||0));
+  }
+  const elapsed=minutesBetween(shift.clockIn,shift.clockOut||new Date().toISOString());
+  const paid=Math.max(0,elapsed-breakTotal-lunchTotal),expected=scheduledMinutes(shift,s);
+  const regular=Math.min(paid,expected),overtime=Math.max(0,paid-expected);
+  const hourly=dailyWage/(expected/60);
+  const estimated=(regular/60)*hourly+(overtime/60)*hourly*otMultiplier;
+  return{late,overBreak,overLunch,overtime,estimated,hourly,schedule:s,paid,expected};
+}
+function formatMinutes(m){const v=Math.round(m||0);return v?`${v} min`:'—'}
+function attendanceForDay(day){return attendance.filter(a=>localDay(a.clockIn)===day).sort((a,b)=>(a.employeeName||'').localeCompare(b.employeeName||''))}
 function renderAttendance(){
   const day=$('attendance-date').value||localDay(new Date()),rows=attendanceForDay(day);
-  $('attendance-summary').textContent=`${rows.length} shift${rows.length===1?'':'s'} recorded for ${new Date(day+'T12:00:00').toLocaleDateString('en-PH')}.`;
+  $('attendance-summary').textContent=`${rows.length} shift${rows.length===1?'':'s'} recorded for ${new Date(day+'T12:00:00').toLocaleDateString('en-PH')}. Daily reference: ${money(Number(localStorage.getItem('jyairs-daily-wage')||DEFAULT_DAILY_WAGE))}.`;
   $('attendance-rows').innerHTML=rows.length?rows.map(a=>{
     const punches=a.punches||[],get=t=>punches.filter(p=>p.type===t).map(p=>timeText(p.time)).join(', ')||'—';
     const state=a.clockOut?'Clocked out':lastPunch(a)==='break-start'?'On break':lastPunch(a)==='lunch-start'?'On lunch':'Working';
-    return `<tr><td>${esc(a.employeeName)}<br><small>${esc(a.employeeCode)}</small></td><td>${timeText(a.clockIn)}</td><td>${get('break-start')}</td><td>${get('break-end')}</td><td>${get('lunch-start')}</td><td>${get('lunch-end')}</td><td>${timeText(a.clockOut)}</td><td>${state}</td></tr>`;
-  }).join(''):'<tr><td colspan="8">No attendance punches for this date.</td></tr>';
+    const m=attendanceMetrics(a),scheduledToday=!m.schedule?.days?.length||m.schedule.days.includes(new Date(a.clockIn).getDay());
+    return `<tr><td>${esc(a.employeeName)}<br><small>${esc(a.employeeCode)}</small></td><td>${timeText(a.clockIn)}</td><td>${get('break-start')}</td><td>${get('break-end')}</td><td>${get('lunch-start')}</td><td>${get('lunch-end')}</td><td>${timeText(a.clockOut)}</td><td>${state}${!scheduledToday?'<br><small>Unscheduled day</small>':''}</td><td>${formatMinutes(m.late)}</td><td>${formatMinutes(m.overBreak)}</td><td>${formatMinutes(m.overLunch)}</td><td>${formatMinutes(m.overtime)}</td><td>${money(m.estimated)}</td></tr>`;
+  }).join(''):'<tr><td colspan="13">No attendance punches for this date.</td></tr>';
 }
 $('attendance-date').value=localDay(new Date());$('attendance-date').onchange=renderAttendance;
-$('print-attendance').onclick=()=>{document.body.classList.add('printing-attendance');window.onafterprint=()=>{document.body.classList.remove('printing-attendance');window.onafterprint=null};window.print()};
-$('export-attendance').onclick=()=>{
-  const rows=[['Employee','Code','Clock in','Break start','Break end','Lunch start','Lunch end','Clock out','Status']];
-  for(const a of attendanceForDay($('attendance-date').value||localDay(new Date()))){
-    const punches=a.punches||[],get=t=>punches.filter(p=>p.type===t).map(p=>new Date(p.time).toLocaleTimeString()).join(' | ');
-    rows.push([a.employeeName,a.employeeCode,new Date(a.clockIn).toLocaleTimeString(),get('break-start'),get('break-end'),get('lunch-start'),get('lunch-end'),a.clockOut?new Date(a.clockOut).toLocaleTimeString():'',a.clockOut?'Clocked out':lastPunch(a)==='break-start'?'On break':lastPunch(a)==='lunch-start'?'On lunch':'Working']);
-  }
-  downloadCSV(`jyairs-attendance-${$('attendance-date').value||localDay(new Date())}.csv`,rows);
-};
 function downloadCSV(filename,rows){
   const csv=rows.map(row=>row.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n'),a=document.createElement('a');
   a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download=filename;a.click();
 }
+$('export-attendance').onclick=()=>{
+  const rows=[['Employee','Code','Clock in','Break starts','Break ends','Lunch starts','Lunch ends','Clock out','Status','Late min','Over break min','Over lunch min','Overtime min','Estimated pay']];
+  for(const a of attendanceForDay($('attendance-date').value||localDay(new Date()))){
+    const get=t=>(a.punches||[]).filter(p=>p.type===t).map(p=>new Date(p.time).toLocaleTimeString()).join(' | '),m=attendanceMetrics(a);
+    rows.push([a.employeeName,a.employeeCode,new Date(a.clockIn).toLocaleTimeString(),get('break-start'),get('break-end'),get('lunch-start'),get('lunch-end'),a.clockOut?new Date(a.clockOut).toLocaleTimeString():'',a.clockOut?'Clocked out':lastPunch(a)==='break-start'?'On break':lastPunch(a)==='lunch-start'?'On lunch':'Working',Math.round(m.late),Math.round(m.overBreak),Math.round(m.overLunch),Math.round(m.overtime),m.estimated.toFixed(2)]);
+  }
+  downloadCSV(`jyairs-attendance-${$('attendance-date').value||localDay(new Date())}.csv`,rows);
+};
+$('print-attendance').onclick=()=>printWithClass('printing-attendance');
+function printWithClass(cls){
+  document.body.classList.add(cls);
+  window.onafterprint=()=>{document.body.classList.remove(cls);window.onafterprint=null};
+  window.print();
+}
+
+/* Employee management */
 function renderEmployees(){
-  $('employee-list').innerHTML=employees.map((e,i)=>`<div class="row"><span><b>${esc(e.name)}</b><small>${esc(e.role)} · ${esc(e.code)}</small></span><span><button class="small edit-e" data-i="${i}">Edit</button> <button class="small danger del-e" data-i="${i}">Delete</button></span></div>`).join('');
-  document.querySelectorAll('.edit-e').forEach(b=>b.onclick=()=>{const e=employees[+b.dataset.i];$('employee-name').value=e.name;$('employee-role').value=e.role;$('employee-code').value=e.code;$('edit-code').value=e.code;$('employee-title').textContent='Edit employee';$('employee-save').textContent='Save';$('employee-cancel').hidden=false});
-  document.querySelectorAll('.del-e').forEach(b=>b.onclick=()=>{if(confirm('Delete employee?')){employees.splice(+b.dataset.i,1);localStorage.setItem('jyairs-employees',JSON.stringify(employees));renderEmployees()}});
+  $('employee-list').innerHTML=employees.map((e,i)=>`<div class="row"><span><b>${esc(e.name)}</b><small>${esc(e.role)} · ${esc(e.code)}${e.schedule?' · schedule set':''}</small></span><span><button class="small edit-e" data-i="${i}">Edit</button> <button class="small danger del-e" data-i="${i}">Delete</button></span></div>`).join('');
+  document.querySelectorAll('.edit-e').forEach(b=>b.onclick=()=>{
+    const e=employees[+b.dataset.i];$('employee-name').value=e.name;$('employee-role').value=e.role;$('employee-code').value=e.code;$('edit-code').value=e.code;
+    $('employee-title').textContent='Edit employee';$('employee-save').textContent='Save';$('employee-cancel').hidden=false;
+  });
+  document.querySelectorAll('.del-e').forEach(b=>b.onclick=()=>{
+    const employee=employees[+b.dataset.i];if(employee.role==='admin'&&employees.filter(x=>x.role==='admin').length===1){toast('Keep at least one Admin');return}
+    if(confirm('Delete employee?')){employees.splice(+b.dataset.i,1);saveEmployees();renderEmployees();renderScheduleEditor();refreshClockPanels()}
+  });
 }
 $('employee-form').onsubmit=e=>{
   e.preventDefault();
@@ -502,31 +602,36 @@ $('employee-form').onsubmit=e=>{
   if(!name||!code||employees.some(x=>norm(x.code)===norm(code)&&norm(x.code)!==norm(old))){toast('Invalid or duplicate code');return}
   if(old){const i=employees.findIndex(x=>norm(x.code)===norm(old));if(i>=0)employees[i]={...employees[i],name,role,code}}
   else employees.push({name,role,code});
-  localStorage.setItem('jyairs-employees',JSON.stringify(employees));$('employee-form').reset();$('edit-code').value='';$('employee-title').textContent='Add employee';$('employee-save').textContent='Add employee';$('employee-cancel').hidden=true;renderEmployees();refreshClockPanels();
+  saveEmployees();$('employee-form').reset();$('edit-code').value='';$('employee-title').textContent='Add employee';$('employee-save').textContent='Add employee';$('employee-cancel').hidden=true;
+  renderEmployees();renderScheduleEditor();refreshClockPanels();
 };
 $('employee-cancel').onclick=()=>{$('employee-form').reset();$('edit-code').value='';$('employee-title').textContent='Add employee';$('employee-save').textContent='Add employee';$('employee-cancel').hidden=true};
+
+/* Product admin */
 function resetProduct(){
   $('product-form').reset();$('edit-product').value='';$('product-available').checked=true;$('product-emoji').value='🍽️';$('bundle-qty').value=0;$('bundle-price').value=0;$('stock-qty').value=0;$('product-unit').value='piece';$('product-title').textContent='Add product';$('product-save').textContent='Add product';$('product-cancel').hidden=true;
 }
 function renderProductList(){
-  $('product-list').innerHTML=products.map((p,i)=>`<div class="row"><span><b>${esc(p.name)}</b><small>${esc(p.category)} · ${money(p.piecePrice)} / ${esc(p.unit||'piece')} · ${p.unavailable?'Unavailable':'Available'}${p.bundleQty>1?` · ${p.bundleQty} for ${money(p.bundlePrice)}`:''}</small></span><span><button class="small edit-p" data-i="${i}">Edit</button> <button class="small danger del-p" data-i="${i}">Delete</button></span></div>`).join('');
-  document.querySelectorAll('.edit-p').forEach(b=>b.onclick=()=>{const p=products[+b.dataset.i];$('edit-product').value=p.id;$('product-name').value=p.name;$('product-category').value=p.category;$('product-emoji').value=p.emoji;$('piece-price').value=p.piecePrice;$('bundle-qty').value=p.bundleQty||0;$('bundle-price').value=p.bundlePrice||0;$('stock-qty').value=p.stockQty||0;$('product-unit').value=p.unit||'piece';$('product-available').checked=!p.unavailable;$('product-title').textContent='Edit product';$('product-save').textContent='Save changes';$('product-cancel').hidden=false});
+  $('product-list').innerHTML=products.map((p,i)=>`<div class="row"><span><b>${esc(p.name)}</b><small>${esc(p.category)} · ${money(p.piecePrice)} / ${esc(p.unit||'piece')} · ${p.unavailable?'Unavailable':'Available'}</small></span><span><button class="small edit-p" data-i="${i}">Edit</button> <button class="small danger del-p" data-i="${i}">Delete</button></span></div>`).join('');
+  document.querySelectorAll('.edit-p').forEach(b=>b.onclick=()=>{
+    const p=products[+b.dataset.i];$('edit-product').value=p.id;$('product-name').value=p.name;$('product-category').value=p.category;$('product-emoji').value=p.emoji;$('piece-price').value=p.piecePrice;$('bundle-qty').value=p.bundleQty||0;$('bundle-price').value=p.bundlePrice||0;$('stock-qty').value=p.stockQty||0;$('product-unit').value=p.unit||'piece';$('product-available').checked=!p.unavailable;$('product-title').textContent='Edit product';$('product-save').textContent='Save changes';$('product-cancel').hidden=false;
+  });
   document.querySelectorAll('.del-p').forEach(b=>b.onclick=()=>{if(confirm('Delete product?')){products.splice(+b.dataset.i,1);localStorage.setItem('jyairs-products',JSON.stringify(products));renderCategories();renderProducts();renderProductList()}});
 }
 $('product-form').onsubmit=e=>{
   e.preventDefault();
-  const id=$('edit-product').value,name=$('product-name').value.trim(),cat=$('product-category').value,emoji=$('product-emoji').value.trim()||'🍽️',piecePrice=+$('piece-price').value,bundleQty=+$('bundle-qty').value,bundlePrice=+$('bundle-price').value,stockQty=+$('stock-qty').value,unit=$('product-unit').value.trim()||'piece',unavailable=!$('product-available').checked;
+  const id=$('edit-product').value,name=$('product-name').value.trim(),categoryName=$('product-category').value,emoji=$('product-emoji').value.trim()||'🍽️',piecePrice=+$('piece-price').value,bundleQty=+$('bundle-qty').value,bundlePrice=+$('bundle-price').value,stockQty=+$('stock-qty').value,unit=$('product-unit').value.trim()||'piece',unavailable=!$('product-available').checked;
   if(!name)return;
   const desc=bundleQty>1?`1 ${unit} ${money(piecePrice)} · ${bundleQty} ${unit} ${money(bundlePrice)}`:`1 ${unit} ${money(piecePrice)}`;
-  if(id){const i=products.findIndex(p=>p.id===id);if(i>=0)products[i]={...products[i],name,category:cat,emoji,piecePrice,bundleQty,bundlePrice,stockQty,unit,desc,unavailable}}
-  else products.push({id:'product-'+Date.now(),name,category:cat,emoji,piecePrice,bundleQty,bundlePrice,stockQty,unit,desc,unavailable});
+  if(id){const i=products.findIndex(p=>p.id===id);if(i>=0)products[i]={...products[i],name,category:categoryName,emoji,piecePrice,bundleQty,bundlePrice,stockQty,unit,desc,unavailable}}
+  else products.push({id:'product-'+Date.now(),name,category:categoryName,emoji,piecePrice,bundleQty,bundlePrice,stockQty,unit,desc,unavailable});
   localStorage.setItem('jyairs-products',JSON.stringify(products));resetProduct();renderCategories();renderProducts();renderProductList();toast('Product saved');
 };
 $('product-cancel').onclick=resetProduct;
-function toast(m){$('toast').textContent=m;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2200)}
-function clock(){ $('clock').textContent=new Date().toLocaleString('en-PH',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}
-clock();setInterval(clock,30000);$('search').oninput=renderProducts;
-renderCategories();renderProducts();renderCart();renderHistory();renderEOD();renderEmployees();renderProductList();renderAttendance();
+function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2200)}
+function updateClock(){$('clock').textContent=new Date().toLocaleString('en-PH',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}
+updateClock();setInterval(updateClock,30000);$('search').oninput=renderProducts;
+renderCategories();renderProducts();renderCart();renderHistory();renderEOD();renderEmployees();renderProductList();renderScheduleEditor();renderAttendance();
 </script>
 </body>
 </html>
