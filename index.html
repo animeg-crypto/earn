@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jyair's Snacks and Treats - POS</title>
+<link rel="icon" type="image/jpeg" href="IMG_6467%202.jpg">
+<style>
+:root{--blue:#176c8a;--line:#e4e9ec;--muted:#727985;--red:#b42318}
+*{box-sizing:border-box}
+body{margin:0;font:15px system-ui,sans-serif;background:#f4f7f8;color:#20242a}
+button,input,select{font:inherit}button{cursor:pointer}
+.field{width:100%;height:42px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:#fff}
+.label{display:block;font-size:12px;font-weight:700;margin:9px 0 5px}
+.primary{border:0;border-radius:9px;padding:11px 14px;background:var(--blue);color:#fff;font-weight:700}
+.primary:disabled{opacity:.5}
+.plain,.small{border:1px solid var(--line);border-radius:8px;padding:8px 11px;background:#fff}
+.small{padding:6px 9px;font-size:12px}.full{width:100%}.danger,.void-item{color:var(--red)}
+.login-screen{min-height:100vh;display:grid;place-items:center;background:#edf7f9;padding:16px}
+.login-card{width:min(440px,100%);background:#fff;border:1px solid var(--line);border-radius:16px;padding:25px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800}
+.mark{width:38px;height:38px;object-fit:cover;border-radius:11px}
+.login-card h1{margin:20px 0 5px}.muted{color:var(--muted);font-size:13px}
+.error{min-height:18px;color:var(--red);font-size:12px}
+.login-tabs{display:flex;gap:8px;margin:20px 0 12px}.login-tabs button{flex:1}
+.login-panel[hidden],.tab[hidden]{display:none!important}
+.app{display:none}.app.active{display:block}
+.topbar{min-height:66px;background:#fff;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:10px 22px;gap:12px}
+.top-right{display:flex;gap:10px;align-items:center;font-size:13px;flex-wrap:wrap}
+.tabs{display:flex;overflow:auto;background:#fff;border-bottom:1px solid var(--line);padding:0 18px}
+.tab{height:48px;padding:0 15px;border:0;border-bottom:3px solid transparent;background:none;font-weight:700;white-space:nowrap}
+.tab.active{color:var(--blue);border-color:var(--blue)}
+.main{max-width:1450px;margin:auto;padding:20px}
+.view{display:none}.view.active{display:block}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:18px}
+.heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:14px;gap:12px}
+.heading h1{margin:0}.heading p{margin:5px 0;color:var(--muted);font-size:13px}
+.search{max-width:280px}
+.categories,.choices{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.category,.choice{border:1px solid var(--line);border-radius:9px;background:#fff;padding:9px 14px;font-weight:700}
+.category.active,.choice.selected{border-color:var(--blue);background:#e8f5f8;color:var(--blue)}
+.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.product{border:1px solid var(--line);border-radius:13px;background:#fff;padding:0;text-align:left;overflow:hidden}
+.product:disabled{opacity:.5}.art{height:105px;display:grid;place-items:center;font-size:48px;background:linear-gradient(140deg,#e1f8fb,#b9edf2)}
+.copy{padding:11px}.copy b{display:block}.product-desc{min-height:28px;font-size:11px;color:var(--muted);margin:5px 0}
+.price{color:var(--blue);font-weight:800}
+.order{position:sticky;top:10px;height:calc(100vh - 155px);min-height:400px;display:flex;flex-direction:column;background:#fff;border:1px solid var(--line);border-radius:14px}
+.order-head{display:flex;justify-content:space-between;padding:14px;border-bottom:1px solid var(--line)}.order-head h2{margin:0}
+.cart{flex:1;overflow:auto;padding:8px 14px}.empty{height:100%;display:grid;place-items:center;color:var(--muted)}
+.cart-row{display:grid;grid-template-columns:38px 1fr auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #eee}
+.emoji{width:38px;height:38px;border-radius:9px;background:#edf7f8;display:grid;place-items:center}
+.cart-info{font-size:12px}.cart-info small{display:block;color:var(--muted);margin:3px 0}
+.qty{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.qty button{min-height:27px;border:1px solid var(--line);border-radius:6px;background:#fff;padding:3px 7px;font-size:12px}
+.order-foot{padding:13px;border-top:1px solid var(--line)}
+.sum{display:flex;justify-content:space-between;color:var(--muted);margin:6px 0}
+.sum.total{color:#222;font-size:18px;font-weight:800}
+.card,.stat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:11px}
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #eee}
+.row small{display:block;color:var(--muted);margin-top:3px}
+.actions{display:flex;gap:8px;margin-top:12px}.actions>*{flex:1}
+.modal-bg{position:fixed;inset:0;background:#10131888;z-index:20;display:none;place-items:center;padding:15px}
+.modal-bg.open{display:grid}
+.modal{width:min(440px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:16px;padding:22px}
+.modal h2{margin-top:0}.choice-title{font-size:12px;font-weight:800;margin:12px 0 6px}
+.addon{display:flex;align-items:center;gap:12px}
+.addon button{width:34px;height:34px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.pay-total{display:flex;justify-content:space-between;margin:12px 0;padding:12px;background:#f5f6f7;border-radius:9px}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);padding:11px 16px;border-radius:9px;background:#222;color:#fff;opacity:0;z-index:30}
+.toast.show{opacity:1}.report-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{margin:0}.stat span{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:21px;margin-top:5px}
+.table-wrap{overflow:auto}.report-table{width:100%;border-collapse:collapse;font-size:12px}
+.report-table th,.report-table td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.report-table th{background:#f4f7f8}
+.timeclock-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.timeclock-actions button{flex:1;min-width:130px}
+.attendance-summary{margin:8px 0 14px}
+.day-picks{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.day-picks label{font-size:13px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.order{position:static;height:410px}.main{padding:14px}}
+@media(max-width:600px){.heading{align-items:flex-start;flex-direction:column}.search{max-width:none}.products{grid-template-columns:repeat(2,minmax(0,1fr))}.topbar{padding:10px 12px}.top-right{gap:6px;font-size:11px}}
+@media print{
+  body *{visibility:hidden!important}
+  body.printing-eod #eod-view,body.printing-eod #eod-view *,
+  body.printing-attendance #attendance-view,body.printing-attendance #attendance-view *,
+  body.printing-receipt #receipt-modal,body.printing-receipt #receipt-modal *{visibility:visible!important}
+  body.printing-eod #eod-view,body.printing-attendance #attendance-view{display:block!important;position:absolute;inset:0;padding:10mm;background:#fff}
+  body.printing-attendance #attendance-controls{display:none!important}
+  body.printing-receipt #receipt-modal{display:grid!important;position:absolute;inset:0;padding:0;background:#fff}
+  body.printing-receipt #receipt-modal .modal{width:80mm;max-height:none;overflow:visible;margin:auto;padding:5mm;border:0;border-radius:0}
+  body.printing-receipt .receipt-actions{display:none!important}
+}
+</style>
+</head>
+<body>
+
+<section class="login-screen" id="login-screen">
+  <div class="login-card">
+    <div class="brand"><img class="mark" src="IMG_6467%202.jpg" alt="Jyair's Snacks and Treats"><strong>Jyair's Snacks and Treats</strong></div>
+    <div class="login-tabs">
+      <button class="plain" id="login-tab-button">Employee login</button>
+      <button class="plain" id="clock-tab-button">Time Clock</button>
+    </div>
+    <div class="login-panel" id="login-panel">
+      <h1>Employee login</h1><p>Enter your employee Code / ID.</p>
+      <label class="label">Code / ID<input class="field" id="login-code" autocomplete="off"></label>
+      <div class="error" id="login-error"></div><button class="primary full" id="login-button">Login</button>
+    </div>
+    <div class="login-panel" id="login-clock-panel" hidden>
+      <h1>Employee Time Clock</h1><p>Enter your employee code to punch in or out.</p>
+      <label class="label">Employee Code / ID<input class="field" id="outside-clock-code" autocomplete="off"></label>
+      <div class="muted" id="outside-clock-status">Enter your code to view your current status.</div>
+      <div class="error" id="outside-clock-error"></div><div class="timeclock-actions" id="outside-clock-actions"></div>
+    </div>
+  </div>
+</section>
+
+<div class="app" id="app">
+<header class="topbar">
+  <div class="brand"><img class="mark" src="IMG_6467%202.jpg" alt="Jyair's Snacks and Treats"><div>Jyair's Snacks and Treats<small class="muted">CASHIER POS</small></div></div>
+  <div class="top-right"><span id="user-info"></span><span id="clock"></span><button class="plain" id="logout">Logout</button></div>
+</header>
+<nav class="tabs">
+  <button class="tab active" data-screen="registry">Registry</button>
+  <button class="tab" data-screen="history">Sales History</button>
+  <button class="tab" data-screen="eod">EOD Report</button>
+  <button class="tab" data-screen="timeclock">Time Clock</button>
+  <button class="tab" id="attendance-tab" data-screen="attendance" hidden>Attendance & Pay</button>
+  <button class="tab" id="admin-tab" data-screen="admin" hidden>Admin</button>
+</nav>
+<main class="main">
+<section class="view active" id="registry-view">
+  <div class="layout"><div>
+    <div class="heading"><div><h1>Take an order</h1><p>Choose drinks and snacks.</p></div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input class="field search" id="search" placeholder="Search menu…"><button class="plain" id="add-expense">＋ Misc expense</button></div>
+    </div>
+    <div class="categories" id="categories"></div><div class="products" id="products"></div>
+  </div>
+  <aside class="order">
+    <div class="order-head"><div><h2>Current order</h2><small class="muted" id="order-number"></small></div><button class="small danger" id="void-order">Void order</button></div>
+    <div class="cart" id="cart"></div>
+    <div class="order-foot"><div class="sum"><span>Subtotal</span><b id="subtotal">₱0.00</b></div><div class="sum total"><span>Total</span><b id="total">₱0.00</b></div><button class="primary full" id="checkout" disabled>Charge ₱0.00</button></div>
+  </aside></div>
+</section>
+
+<section class="view" id="history-view">
+  <h1>Sales History</h1><p id="history-summary"></p><div id="history-list"></div>
+  <h3>Misc expenses</h3><div id="history-expenses"></div><h3>Voids</h3><div id="void-list"></div>
+</section>
+
+<section class="view" id="eod-view">
+  <div class="heading"><div><h1>End-of-Day Sales Report</h1><p id="eod-date"></p></div>
+    <div><label class="label">Report date</label><input class="field" type="date" id="report-date"><button class="plain" id="print-eod">Print</button><button class="primary" id="export-eod">Download CSV</button></div>
+  </div>
+  <div class="report-grid" id="eod-stats"></div>
+  <div class="card"><h3>Completed sales</h3><div class="table-wrap"><table class="report-table"><thead><tr><th>Time</th><th>Order</th><th>Employee</th><th>Payment</th><th>Item</th><th>Qty</th><th>Price</th><th>Total</th></tr></thead><tbody id="eod-rows"></tbody><tfoot id="eod-foot"></tfoot></table></div></div>
+  <div class="card"><h3>Misc expenses (cash out)</h3><div class="table-wrap"><table class="report-table"><thead><tr><th>Time</th><th>Description</th><th>Recorded by</th><th>Authorized by</th><th>Amount</th></tr></thead><tbody id="eod-expense-rows"></tbody><tfoot id="eod-expense-foot"></tfoot></table></div></div>
+  <div class="card"><h3>Voids</h3><div class="table-wrap"><table class="report-table"><thead><tr><th>Time</th><th>Order</th><th>Item</th><th>Reason</th><th>Authorized by</th><th>Amount</th></tr></thead><tbody id="eod-void-rows"></tbody><tfoot id="eod-void-foot"></tfoot></table></div></div>
+</section>
+
+<section class="view" id="timeclock-view">
+  <h1>Employee Time Clock</h1><p>Clock in, record breaks and lunch, or clock out.</p>
+  <div class="card"><label class="label">Employee Code / ID<input class="field" id="inside-clock-code" autocomplete="off"></label>
+    <p class="muted" id="inside-clock-status">Enter your code to view your current status.</p>
+    <div class="error" id="inside-clock-error"></div><div class="timeclock-actions" id="inside-clock-actions"></div>
+  </div>
+</section>
+
+<section class="view" id="attendance-view">
+  <div class="heading"><div><h1>Employee Attendance & Pay Estimate</h1><p>Review punches against each employee’s Admin schedule and wage reference.</p></div></div>
+  <div id="attendance-controls" class="card">
+    <label class="label">Attendance date<input class="field" type="date" id="attendance-date"></label>
+    <div class="actions"><button class="plain" id="print-attendance">Print attendance</button><button class="primary" id="export-attendance">Download CSV</button></div>
+  </div>
+  <p class="muted attendance-summary" id="attendance-summary"></p>
+  <div class="card table-wrap"><table class="report-table">
+    <thead><tr><th>Employee</th><th>Clock in</th><th>Break start</th><th>Break end</th><th>Lunch start</th><th>Lunch end</th><th>Clock out</th><th>Status</th><th>Late</th><th>Over break</th><th>Over lunch</th><th>Overtime</th><th>Est. pay</th></tr></thead>
+    <tbody id="attendance-rows"></tbody>
+  </table></div>
+</section>
+
+<section class="view" id="admin-view">
+  <h1>Admin · Management</h1>
+  <div class="admin-grid">
+    <div class="card">
+      <h3 id="employee-title">Add employee</h3>
+      <form id="employee-form"><input type="hidden" id="edit-code">
+        <label class="label">Name<input class="field" id="employee-name" required></label>
+        <label class="label">Role<select class="field" id="employee-role"><option value="cashier">cashier</option><option value="manager">manager</option><option value="admin">admin</option><option value="staff">staff</option></select></label>
+        <label class="label">Code / ID<input class="field" id="employee-code" required></label>
+        <div class="actions"><button class="primary" id="employee-save">Add employee</button><button type="button" class="plain" id="employee-cancel" hidden>Cancel</button></div>
+      </form><div id="employee-list"></div>
+    </div>
+
+    <div class="card">
+      <h3>Employee schedule & pay settings</h3>
+      <label class="label">Employee<select class="field" id="schedule-employee"></select></label>
+      <div class="day-picks" id="schedule-days">
+        <label><input type="checkbox" value="1"> Mon</label><label><input type="checkbox" value="2"> Tue</label>
+        <label><input type="checkbox" value="3"> Wed</label><label><input type="checkbox" value="4"> Thu</label>
+        <label><input type="checkbox" value="5"> Fri</label><label><input type="checkbox" value="6"> Sat</label>
+        <label><input type="checkbox" value="0"> Sun</label>
+      </div>
+      <label class="label">Scheduled start<input class="field" id="schedule-start" type="time"></label>
+      <label class="label">Scheduled end<input class="field" id="schedule-end" type="time"></label>
+      <label class="label">Allowed break (minutes)<input class="field" id="schedule-break" type="number" min="0" value="15"></label>
+      <label class="label">Allowed lunch (minutes)<input class="field" id="schedule-lunch" type="number" min="0" value="60"></label>
+      <label class="label">Late grace period (minutes)<input class="field" id="schedule-grace" type="number" min="0" value="0"></label>
+      <label class="label">Daily wage reference (₱)<input class="field" id="daily-wage-reference" type="number" min="0" step=".01" value="582"></label>
+      <label class="label">Overtime multiplier<input class="field" id="overtime-multiplier" type="number" min="1" step=".01" value="1.25"></label>
+      <button class="primary full" id="save-schedule" type="button">Save schedule</button>
+      <p class="muted">Pay is an estimate based on entered settings and punches, not a payroll determination.</p>
+    </div>
+
+    <div class="card"><h3 id="product-title">Add product</h3>
+      <form id="product-form"><input type="hidden" id="edit-product">
+        <label class="label">Name<input class="field" id="product-name" required></label>
+        <label class="label">Category<select class="field" id="product-category"><option>Drinks</option><option>Snacks</option><option>Other</option></select></label>
+        <label class="label">Emoji<input class="field" id="product-emoji" value="🍽️"></label>
+        <label class="label">Piece price<input class="field" id="piece-price" type="number" min="0" step=".01" required></label>
+        <label class="label">Bundle quantity (0 none)<input class="field" id="bundle-qty" type="number" min="0" value="0"></label>
+        <label class="label">Bundle price<input class="field" id="bundle-price" type="number" min="0" step=".01" value="0"></label>
+        <label class="label">Stock quantity<input class="field" id="stock-qty" type="number" min="0" value="0"></label>
+        <label class="label">Unit<input class="field" id="product-unit" value="piece"></label>
+        <label class="label"><input type="checkbox" id="product-available" checked> Available in registry</label>
+        <div class="actions"><button class="primary" id="product-save">Add product</button><button type="button" class="plain" id="product-cancel" hidden>Cancel</button></div>
+      </form>
+    </div>
+    <div class="card"><h3>Products</h3><div id="product-list"></div></div>
+  </div>
+</section>
+</main></div>
+
+<div class="modal-bg" id="product-modal"><div class="modal"><h2 id="product-modal-title"></h2><div id="product-options"></div><button class="plain full" id="product-close">Cancel</button></div></div>
+<div class="modal-bg" id="expense-modal"><div class="modal"><h2>Record miscellaneous expense</h2><p class="muted">Records cash taken from the drawer.</p><label class="label">Description<input class="field" id="expense-description" maxlength="100"></label><label class="label">Amount (₱)<input class="field" id="expense-amount" type="number" min=".01" step=".01"></label><label class="label">Manager/Admin Code<input class="field" id="expense-code" autocomplete="off"></label><div class="error" id="expense-error"></div><div class="actions"><button class="plain" id="expense-cancel">Cancel</button><button class="primary" id="expense-save">Record expense</button></div></div></div>
+<div class="modal-bg" id="payment-modal"><div class="modal"><h2>Payment</h2><div class="pay-total"><span>Amount due</span><b id="due-amount"></b></div><div class="choices"><button class="choice" data-method="cash">Cash</button><button class="choice" data-method="qr">QR payment</button></div><div id="cash-fields" hidden><label class="label">Cash received<input class="field" id="cash-input" type="number" min="0"></label><div class="choices"><button class="choice" data-cash="50">₱50</button><button class="choice" data-cash="100">₱100</button><button class="choice" data-cash="500">₱500</button><button class="choice" data-cash="1000">₱1,000</button></div><div class="sum"><span>Change</span><b id="change-amount"></b></div></div><div id="qr-fields" hidden><label><input type="checkbox" id="qr-confirmed"> Payment received</label></div><div class="actions"><button class="plain" id="payment-cancel">Back</button><button class="primary" id="complete-sale" disabled>Complete sale</button></div></div></div>
+<div class="modal-bg" id="void-modal"><div class="modal"><h2>Authorize void</h2><label class="label">Reason<select class="field" id="void-reason"><option value="">Select reason</option><option>Customer cancelled</option><option>Wrong item punched</option><option>Wrong size or flavor</option><option>Double entry</option><option>Other</option></select></label><label class="label">Manager/Admin Code<input class="field" id="void-code"></label><div class="error" id="void-error"></div><div class="actions"><button class="plain" id="void-cancel">Cancel</button><button class="primary" id="void-confirm" disabled>Confirm void</button></div></div></div>
+<div class="modal-bg" id="auth-modal"><div class="modal"><h2>Manager/Admin authorization</h2><label class="label">Code / ID<input class="field" id="auth-code"></label><div class="error" id="auth-error"></div><div class="actions"><button class="plain" id="auth-cancel">Cancel</button><button class="primary" id="auth-confirm">Continue</button></div></div></div>
+<div class="modal-bg" id="receipt-modal"><div class="modal"><div id="receipt-content"></div><div class="actions receipt-actions"><button class="plain" id="receipt-close">Close</button><button class="primary" id="receipt-print">Print receipt</button></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const money=n=>'₱'+Number(n||0).toFixed(2);
+const norm=s=>String(s||'').trim().toUpperCase();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const localDay=d=>{const x=new Date(d);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
+const timeText=d=>d?new Date(d).toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'}):'—';
+const DEFAULT_DAILY_WAGE=582,DEFAULT_OT_MULTIPLIER=1.25;
+const seed=[
+  {id:'fruit-soda',name:"JK's Fruit Soda",desc:'12 oz ₱29 · 16 oz ₱39',category:'Drinks',emoji:'🥤',piecePrice:29,unit:'cup',type:'soda',stockQty:0},
+  {id:'graham',name:'Graham Balls',desc:'1 piece ₱7 · 3 pieces ₱20',category:'Snacks',emoji:'🍡',piecePrice:7,bundleQty:3,bundlePrice:20,unit:'piece',stockQty:0},
+  {id:'mini-donut',name:"JJ's Mini Donut",desc:'Currently unavailable',category:'Snacks',emoji:'🍩',piecePrice:0,unit:'piece',unavailable:true,stockQty:0}
+];
+function read(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}}
+let employees=read('jyairs-employees',[]),products=read('jyairs-products',null),sales=read('jyairs-sales',[]),voids=read('jyairs-voids',[]),expenses=read('jyairs-expenses',[]),attendance=read('jyairs-attendance',[]),orderCount=+(localStorage.getItem('jyairs-order-count')||0);
+let user=null,cart=new Map(),category='All',sodaSize=0,sodaFlavor='',nata=0,paymentMethod='',voidTarget=null,authAction='',eodAuthGranted=false,toastTimer;
+if(!Array.isArray(employees))employees=[];
+if(!Array.isArray(products)){products=seed;localStorage.setItem('jyairs-products',JSON.stringify(products))}
+if(!Array.isArray(sales))sales=[];if(!Array.isArray(voids))voids=[];if(!Array.isArray(expenses))expenses=[];if(!Array.isArray(attendance))attendance=[];
+if(!employees.some(e=>e&&e.role==='admin')){employees.unshift({name:'Administrator',role:'admin',code:'ADMIN001'});localStorage.setItem('jyairs-employees',JSON.stringify(employees))}
+const findEmployee=c=>employees.find(e=>norm(e.code)===norm(c));
+function saveEmployees(){localStorage.setItem('jyairs-employees',JSON.stringify(employees))}
+function saveAttendance(){localStorage.setItem('jyairs-attendance',JSON.stringify(attendance))}
+function activeShift(code){return attendance.slice().reverse().find(a=>norm(a.employeeCode)===norm(code)&&!a.clockOut)}
+function lastPunch(a){return a?.punches?.at(-1)?.type||''}
+function clockStatusText(a){
+  if(!a)return 'Not clocked in.';
+  const state=lastPunch(a);
+  if(state==='clock-in')return `Clocked in at ${timeText(a.clockIn)}.`;
+  if(state==='break-start')return `On break since ${timeText(a.punches.at(-1).time)}.`;
+  if(state==='lunch-start')return `On lunch since ${timeText(a.punches.at(-1).time)}.`;
+  if(state==='break-end'||state==='lunch-end')return `Clocked in at ${timeText(a.clockIn)}; currently working.`;
+  return a.clockOut?`Clocked out at ${timeText(a.clockOut)}.`:'Not clocked in.';
+}
+function makePunchButton(label,type,code){
+  const b=document.createElement('button');b.className=type==='clock-out'?'plain danger':'primary';b.textContent=label;b.onclick=()=>punchClock(code,type);return b;
+}
+function renderClockControls(code,statusId,errorId,actionsId){
+  const employee=findEmployee(code),status=$(statusId),error=$(errorId),actions=$(actionsId);
+  actions.replaceChildren();error.textContent='';
+  if(!String(code||'').trim()){status.textContent='Enter your code to view your current status.';return}
+  if(!employee){status.textContent='Employee code not found.';return}
+  const shift=activeShift(employee.code),state=lastPunch(shift);
+  status.textContent=`${employee.name} · ${employee.role} — ${clockStatusText(shift)}`;
+  if(!shift){actions.append(makePunchButton('Clock In','clock-in',employee.code));return}
+  if(state==='break-start'){actions.append(makePunchButton('End Break','break-end',employee.code));return}
+  if(state==='lunch-start'){actions.append(makePunchButton('End Lunch','lunch-end',employee.code));return}
+  if(['clock-in','break-end','lunch-end'].includes(state)){
+    actions.append(makePunchButton('Start Break','break-start',employee.code),makePunchButton('Start Lunch','lunch-start',employee.code),makePunchButton('Clock Out','clock-out',employee.code));
+  }
+}
+function refreshClockPanels(){
+  renderClockControls($('outside-clock-code').value,'outside-clock-status','outside-clock-error','outside-clock-actions');
+  renderClockControls($('inside-clock-code').value,'inside-clock-status','inside-clock-error','inside-clock-actions');
+}
+function punchClock(code,type){
+  const employee=findEmployee(code);
+  if(!employee){toast('Employee code not found');refreshClockPanels();return}
+  let shift=activeShift(employee.code),state=lastPunch(shift);
+  const allowed={
+    'clock-in':!shift,
+    'break-start':!!shift&&['clock-in','break-end','lunch-end'].includes(state),
+    'break-end':!!shift&&state==='break-start',
+    'lunch-start':!!shift&&['clock-in','break-end','lunch-end'].includes(state),
+    'lunch-end':!!shift&&state==='lunch-start',
+    'clock-out':!!shift&&['clock-in','break-end','lunch-end'].includes(state)
+  };
+  if(!allowed[type]){toast('That punch is not available in the current status');refreshClockPanels();return}
+  const now=new Date().toISOString();
+  if(type==='clock-in'){
+    shift={id:'shift-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),employeeName:employee.name,employeeCode:employee.code,clockIn:now,clockOut:null,punches:[]};
+    attendance.push(shift);
+  }
+  shift.punches.push({type,time:now});
+  if(type==='clock-out')shift.clockOut=now;
+  saveAttendance();refreshClockPanels();renderAttendance();
+  toast(`${type.replace('-',' ').replace(/\b\w/g,c=>c.toUpperCase())} recorded`);
+}
+$('login-tab-button').onclick=()=>{$('login-panel').hidden=false;$('login-clock-panel').hidden=true};
+$('clock-tab-button').onclick=()=>{$('login-panel').hidden=true;$('login-clock-panel').hidden=false;refreshClockPanels()};
+$('outside-clock-code').oninput=refreshClockPanels;$('inside-clock-code').oninput=refreshClockPanels;
+function login(){
+  const e=findEmployee($('login-code').value);
+  if(!e){$('login-error').textContent='Code / ID not found.';return}
+  if(String(e.role).toLowerCase()==='staff'){$('login-error').textContent='Staff cannot access the POS. Use the Time Clock tab.';return}
+  user={name:e.name,role:e.role,code:e.code};sessionStorage.setItem('jyairs-user',JSON.stringify(user));
+  $('login-screen').style.display='none';$('app').classList.add('active');refreshUser();showScreen('registry');
+}
+$('login-button').onclick=login;$('login-code').onkeydown=e=>{if(e.key==='Enter')login()};
+try{
+  const u=JSON.parse(sessionStorage.getItem('jyairs-user')||'null'),e=u&&findEmployee(u.code);
+  if(e&&String(e.role).toLowerCase()!=='staff'){
+    user={name:e.name,role:e.role,code:e.code};$('login-screen').style.display='none';$('app').classList.add('active');refreshUser();
+  }else if(u)sessionStorage.removeItem('jyairs-user');
+}catch{sessionStorage.removeItem('jyairs-user')}
+$('logout').onclick=()=>{sessionStorage.removeItem('jyairs-user');location.reload()};
+function refreshUser(){
+  $('user-info').textContent=`${user.name} · ${user.role}`;
+  $('admin-tab').hidden=user.role!=='admin';
+  $('attendance-tab').hidden=!['manager','admin'].includes(user.role);
+}
+function showScreen(s){
+  if(s==='admin'&&user?.role!=='admin'){toast('Admin access only');return}
+  if(s==='attendance'&&!['manager','admin'].includes(user?.role)){toast('Manager or Admin access only');return}
+  if(s==='eod'&&user?.role==='cashier'&&!eodAuthGranted){authAction='eod';$('auth-code').value='';$('auth-error').textContent='';$('auth-modal').classList.add('open');return}
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.screen===s));
+  $(`${s}-view`).classList.add('active');
+  if(s==='history')renderHistory();if(s==='eod')renderEOD();if(s==='attendance')renderAttendance();
+  if(s==='admin'){renderEmployees();renderProductList();renderScheduleEditor()}
+}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>showScreen(t.dataset.screen));
+$('auth-cancel').onclick=()=>{$('auth-modal').classList.remove('open');$('auth-code').value='';$('auth-error').textContent='';authAction=''};
+$('auth-confirm').onclick=()=>{
+  const e=findEmployee($('auth-code').value);
+  if(!e||!['manager','admin'].includes(e.role)){$('auth-error').textContent='Manager or Admin required';return}
+  $('auth-modal').classList.remove('open');
+  if(authAction==='eod'){eodAuthGranted=true;showScreen('eod');eodAuthGranted=false;authAction=''}
+};
+function renderCategories(){
+  const c=['All',...new Set(products.map(p=>p.category||'Other'))];
+  $('categories').innerHTML=c.map(x=>`<button class="category ${x===category?'active':''}" data-cat="${esc(x)}">${esc(x)}</button>`).join('');
+  document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{category=b.dataset.cat;renderCategories();renderProducts()});
+}
+function renderProducts(){
+  const q=$('search').value.toLowerCase();
+  $('products').innerHTML=products.filter(p=>(category==='All'||p.category===category)&&`${p.name} ${p.desc||''}`.toLowerCase().includes(q)).map(p=>`<button class="product" data-id="${esc(p.id)}" ${p.unavailable?'disabled':''}><div class="art">${esc(p.emoji||'🍽️')}</div><div class="copy"><b>${esc(p.name)}</b><div class="product-desc">${esc(p.desc||'')}</div><div class="price">${p.unavailable?'Unavailable':'Choose option ＋'}</div></div></button>`).join('');
+  document.querySelectorAll('[data-id]:not(:disabled)').forEach(b=>b.onclick=()=>openProduct(products.find(p=>p.id===b.dataset.id)));
+}
+function openProduct(p){
+  $('product-modal-title').textContent=p.name;if(p.unavailable)return;
+  if(p.type==='soda'){sodaSize=0;sodaFlavor='';nata=0;renderSoda(p)}
+  else{
+    $('product-options').innerHTML=`<div class="choices"><button class="choice" data-pick="piece" data-price="${p.piecePrice}" data-units="1">1 ${esc(p.unit||'piece')} · ${money(p.piecePrice)}</button>${+p.bundleQty>1?`<button class="choice" data-pick="bundle" data-price="${p.bundlePrice}" data-units="${p.bundleQty}">${p.bundleQty} ${esc(p.unit||'piece')} bundle · ${money(p.bundlePrice)}</button>`:''}</div>`;
+    document.querySelectorAll('[data-pick]').forEach(b=>b.onclick=()=>{addProduct(p,b.dataset.pick,+b.dataset.units,+b.dataset.price);$('product-modal').classList.remove('open')});
+  }
+  $('product-modal').classList.add('open');
+}
+function renderSoda(p){
+  const flavors=['Green Apple','Strawberry','Blueberry','Lychee'];
+  $('product-options').innerHTML=`<div class="choice-title">Size</div><div class="choices">${[12,16].map(s=>`<button class="choice ${sodaSize===s?'selected':''}" data-size="${s}">${s} oz · ${money(s===12?29:39)}</button>`).join('')}</div><div class="choice-title">Flavor</div><div class="choices">${flavors.map(f=>`<button class="choice ${sodaFlavor===f?'selected':''}" data-flavor="${f}">${f}</button>`).join('')}</div><div class="choice-title">Rainbow nata · ₱5 per scoop</div><div class="addon"><button id="nata-minus">−</button><b>${nata}</b><button id="nata-plus">+</button></div><div class="pay-total"><span>Item price</span><b>${money((sodaSize===16?39:sodaSize===12?29:0)+nata*5)}</b></div><button class="primary full" id="add-soda" ${!sodaSize||!sodaFlavor?'disabled':''}>Add to order</button>`;
+  document.querySelectorAll('[data-size]').forEach(b=>b.onclick=()=>{sodaSize=+b.dataset.size;renderSoda(p)});
+  document.querySelectorAll('[data-flavor]').forEach(b=>b.onclick=()=>{sodaFlavor=b.dataset.flavor;renderSoda(p)});
+  $('nata-minus').onclick=()=>{nata=Math.max(0,nata-1);renderSoda(p)};$('nata-plus').onclick=()=>{nata++;renderSoda(p)};
+  $('add-soda').onclick=()=>{const price=(sodaSize===16?39:29)+nata*5,label=`${sodaSize} oz · ${sodaFlavor}${nata?` · ${nata} nata scoop${nata===1?'':'s'}`:''}`;addProduct(p,'soda-'+sodaSize+'-'+sodaFlavor+'-'+nata,1,price,label);$('product-modal').classList.remove('open')};
+}
+$('product-close').onclick=()=>$('product-modal').classList.remove('open');
+function addProduct(p,variant,units,price,label=''){
+  const key=p.id+'-'+variant,i=cart.get(key)||{key,name:label?`${p.name} · ${label}`:variant==='bundle'?`${p.name} · ${units} ${p.unit||'piece'} bundle`:`${p.name} · 1 ${p.unit||'piece'}`,emoji:p.emoji||'🍽️',price,qty:0,units};
+  i.qty++;cart.set(key,i);renderCart();
+}
+function renderCart(){
+  const items=[...cart.values()];
+  $('order-number').textContent=`Order #${String(orderCount+1).padStart(4,'0')}`;
+  $('cart').innerHTML=items.length?items.map(i=>`<div class="cart-row"><div class="emoji">${esc(i.emoji)}</div><div class="cart-info"><b>${esc(i.name)}</b><small>${money(i.price)} each</small><div class="qty"><span>Qty ${i.qty}</span><button data-plus="${esc(i.key)}">+</button><button class="void-item" data-void="${esc(i.key)}">Void 1</button></div></div><b>${money(i.price*i.qty)}</b></div>`).join(''):'<div class="empty">Your order is empty</div>';
+  document.querySelectorAll('[data-plus]').forEach(b=>b.onclick=()=>{const i=cart.get(b.dataset.plus);if(i){i.qty++;renderCart()}});
+  document.querySelectorAll('[data-void]').forEach(b=>b.onclick=()=>openVoid(b.dataset.void));
+  const total=items.reduce((n,i)=>n+i.price*i.qty,0);
+  $('subtotal').textContent=$('total').textContent=money(total);$('checkout').textContent=`Charge ${money(total)}`;$('checkout').disabled=!items.length;
+}
+function openVoid(key=null){voidTarget=key;$('void-reason').value='';$('void-code').value='';$('void-confirm').disabled=true;$('void-modal').classList.add('open')}
+$('void-order').onclick=()=>{if(cart.size)openVoid()};
+function validateVoid(){const e=findEmployee($('void-code').value);$('void-confirm').disabled=!$('void-reason').value||!e||!['manager','admin'].includes(e.role)}
+$('void-reason').onchange=validateVoid;$('void-code').oninput=validateVoid;
+$('void-cancel').onclick=()=>{$('void-modal').classList.remove('open');voidTarget=null};
+$('void-confirm').onclick=()=>{
+  const e=findEmployee($('void-code').value);if(!e||!['manager','admin'].includes(e.role)||!$('void-reason').value)return;
+  const items=voidTarget?[cart.get(voidTarget)].filter(Boolean):[...cart.values()];
+  if(!items.length){$('void-modal').classList.remove('open');return}
+  let item;
+  if(voidTarget){const selected=items[0];item={name:selected.name,qty:1,amount:selected.price};selected.qty--;if(selected.qty<=0)cart.delete(voidTarget)}
+  else{item={name:'Entire current order',qty:items.reduce((n,i)=>n+i.qty,0),amount:items.reduce((n,i)=>n+i.price*i.qty,0)};cart.clear()}
+  voids.unshift({date:new Date().toISOString(),reason:$('void-reason').value,item,orderNumber:orderCount+1,authorizedBy:{name:e.name}});
+  localStorage.setItem('jyairs-voids',JSON.stringify(voids));$('void-modal').classList.remove('open');voidTarget=null;renderCart();renderHistory();renderEOD();toast('Void recorded');
+};
+$('add-expense').onclick=()=>{$('expense-description').value='';$('expense-amount').value='';$('expense-code').value='';$('expense-error').textContent='';$('expense-modal').classList.add('open')};
+$('expense-cancel').onclick=()=>$('expense-modal').classList.remove('open');
+$('expense-save').onclick=()=>{
+  const description=$('expense-description').value.trim(),amount=Number($('expense-amount').value),authorized=findEmployee($('expense-code').value);
+  if(!description||amount<=0){$('expense-error').textContent='Enter description and amount.';return}
+  if(!authorized||!['manager','admin'].includes(authorized.role)){$('expense-error').textContent='Valid Manager or Admin code required.';return}
+  expenses.unshift({date:new Date().toISOString(),description,amount,employee:{name:user?.name||''},authorizedBy:{name:authorized.name},orderNumber:orderCount+1});
+  localStorage.setItem('jyairs-expenses',JSON.stringify(expenses));$('expense-modal').classList.remove('open');renderHistory();renderEOD();toast('Expense recorded');
+};
+function showReceipt(sale){
+  const rows=sale.items.map(i=>`<tr><td>${esc(i.name)}<br><small>${i.qty} × ${money(i.price)}</small></td><td style="text-align:right">${money(i.price*i.qty)}</td></tr>`).join('');
+  $('receipt-content').innerHTML=`<div style="max-width:300px;margin:auto"><h2 style="text-align:center">Jyair's Snacks and Treats</h2><p style="text-align:center">Receipt #${sale.number}<br>${new Date(sale.date).toLocaleString('en-PH')}<br>Cashier: ${esc(sale.employee.name)}</p><table style="width:100%">${rows}<tr><td><b>Total</b></td><td style="text-align:right"><b>${money(sale.total)}</b></td></tr><tr><td>Payment</td><td style="text-align:right">${esc(sale.paymentMethod)}</td></tr><tr><td>Cash</td><td style="text-align:right">${money(sale.cash)}</td></tr><tr><td>Change</td><td style="text-align:right">${money(sale.change)}</td></tr></table><p style="text-align:center">Thank you!</p></div>`;
+  $('receipt-modal').classList.add('open');
+}
+$('receipt-close').onclick=()=>$('receipt-modal').classList.remove('open');
+$('receipt-print').onclick=()=>printWithClass('printing-receipt');
+function openPayment(){paymentMethod='';$('due-amount').textContent=$('total').textContent;$('cash-fields').hidden=true;$('qr-fields').hidden=true;$('complete-sale').disabled=true;$('payment-modal').classList.add('open')}
+function updatePayment(){
+  const total=[...cart.values()].reduce((n,i)=>n+i.price*i.qty,0);
+  if(paymentMethod==='cash'){const c=+$('cash-input').value;$('change-amount').textContent=money(Math.max(0,c-total));$('complete-sale').disabled=!c||c<total}
+  else if(paymentMethod==='qr')$('complete-sale').disabled=!$('qr-confirmed').checked;
+  else $('complete-sale').disabled=true;
+}
+$('checkout').onclick=openPayment;
+document.querySelectorAll('[data-method]').forEach(b=>b.onclick=()=>{paymentMethod=b.dataset.method;$('cash-fields').hidden=paymentMethod!=='cash';$('qr-fields').hidden=paymentMethod!=='qr';updatePayment()});
+document.querySelectorAll('[data-cash]').forEach(b=>b.onclick=()=>{$('cash-input').value=b.dataset.cash;updatePayment()});
+$('cash-input').oninput=updatePayment;$('qr-confirmed').onchange=updatePayment;$('payment-cancel').onclick=()=>$('payment-modal').classList.remove('open');
+$('complete-sale').onclick=()=>{
+  const total=[...cart.values()].reduce((n,i)=>n+i.price*i.qty,0),cash=paymentMethod==='cash'?+$('cash-input').value:total;
+  if(!paymentMethod||(paymentMethod==='cash'&&cash<total)||(paymentMethod==='qr'&&!$('qr-confirmed').checked))return;
+  const sale={number:++orderCount,date:new Date().toISOString(),items:[...cart.values()].map(i=>({...i})),total,paymentMethod,cash,change:cash-total,employee:{name:user.name,code:user.code}};
+  sales.unshift(sale);localStorage.setItem('jyairs-sales',JSON.stringify(sales));localStorage.setItem('jyairs-order-count',String(orderCount));
+  cart.clear();$('payment-modal').classList.remove('open');renderCart();renderHistory();renderEOD();showReceipt(sale);toast('Sale complete');
+};
+function renderHistory(){
+  $('history-summary').textContent=`${sales.length} completed sales · ${money(sales.reduce((n,s)=>n+Number(s.total||0),0))}`;
+  $('history-list').innerHTML=sales.length?sales.map(s=>`<div class="card"><b>Order #${s.number}</b> · ${new Date(s.date).toLocaleString()} · ${esc(s.employee?.name||'')} · ${esc(s.paymentMethod)}<br>${s.items.map(i=>`${i.qty} × ${esc(i.name)}`).join('<br>')}<br><b>${money(s.total)}</b></div>`).join(''):'<div class="card">No sales yet.</div>';
+  $('history-expenses').innerHTML=expenses.length?expenses.map(x=>`<div class="card"><b>${esc(x.description)}</b> · ${money(x.amount)} · ${new Date(x.date).toLocaleString()} · Recorded by ${esc(x.employee?.name||'')} · Authorized by ${esc(x.authorizedBy?.name||'')}</div>`).join(''):'<p>No misc expenses recorded.</p>';
+  $('void-list').innerHTML=voids.length?voids.map(v=>`<div class="card"><b>${esc(v.item?.name||'')}</b> · ${money(v.item?.amount)} · ${esc(v.reason)} · Authorized by ${esc(v.authorizedBy?.name||'')}</div>`).join(''):'<p>No voids.</p>';
+}
+function reportData(){
+  const day=$('report-date').value||localDay(new Date()),same=x=>localDay(x)===day;
+  const ss=sales.filter(s=>same(s.date)),vs=voids.filter(v=>same(v.date)),es=expenses.filter(x=>same(x.date));
+  const lines=ss.flatMap(s=>s.items.map(item=>({sale:s,item})));
+  const gross=ss.reduce((n,s)=>n+Number(s.total||0),0),cash=ss.filter(s=>s.paymentMethod==='cash').reduce((n,s)=>n+Number(s.total||0),0),qr=ss.filter(s=>s.paymentMethod==='qr').reduce((n,s)=>n+Number(s.total||0),0),expenseTotal=es.reduce((n,x)=>n+Number(x.amount||0),0),voidTotal=vs.reduce((n,v)=>n+Number(v.item?.amount||0),0);
+  return{day,ss,vs,es,lines,gross,cash,qr,expenseTotal,voidTotal,net:gross-expenseTotal,cashAfterExpenses:cash-expenseTotal};
+}
+function renderEOD(){
+  const r=reportData();$('eod-date').textContent=new Date(r.day+'T12:00:00').toLocaleDateString('en-PH',{dateStyle:'full'});
+  $('eod-stats').innerHTML=[['Transactions',r.ss.length],['Items sold',r.lines.reduce((n,x)=>n+(+x.item.qty||0),0)],['Gross sales',money(r.gross)],['Cash sales',money(r.cash)],['QR sales',money(r.qr)],['Misc expenses',money(r.expenseTotal)],['Cash after expenses',money(r.cashAfterExpenses)],['Net after expenses',money(r.net)],['Voids separate',money(r.voidTotal)]].map(([a,b])=>`<div class="stat"><span>${a}</span><strong>${b}</strong></div>`).join('');
+  $('eod-rows').innerHTML=r.lines.length?r.lines.map(({sale,item})=>`<tr><td>${timeText(sale.date)}</td><td>#${sale.number}</td><td>${esc(sale.employee?.name||'')}</td><td>${esc(sale.paymentMethod)}</td><td>${esc(item.name)}</td><td>${item.qty}</td><td>${money(item.price)}</td><td>${money(item.price*item.qty)}</td></tr>`).join(''):'<tr><td colspan="8">No sales.</td></tr>';
+  $('eod-foot').innerHTML=`<tr><td colspan="5">GROSS SALES</td><td>${r.lines.reduce((n,x)=>n+(+x.item.qty||0),0)}</td><td></td><td>${money(r.gross)}</td></tr>`;
+  $('eod-expense-rows').innerHTML=r.es.length?r.es.map(x=>`<tr><td>${timeText(x.date)}</td><td>${esc(x.description)}</td><td>${esc(x.employee?.name||'')}</td><td>${esc(x.authorizedBy?.name||'')}</td><td>${money(x.amount)}</td></tr>`).join(''):'<tr><td colspan="5">No expenses.</td></tr>';
+  $('eod-expense-foot').innerHTML=`<tr><td colspan="4">TOTAL CASH OUT</td><td>${money(r.expenseTotal)}</td></tr><tr><td colspan="4">CASH SALES MINUS EXPENSES</td><td>${money(r.cashAfterExpenses)}</td></tr>`;
+  $('eod-void-rows').innerHTML=r.vs.length?r.vs.map(v=>`<tr><td>${timeText(v.date)}</td><td>${v.orderNumber||''}</td><td>${esc(v.item?.name||'')}</td><td>${esc(v.reason||'')}</td><td>${esc(v.authorizedBy?.name||'')}</td><td>${money(v.item?.amount)}</td></tr>`).join(''):'<tr><td colspan="6">No voids.</td></tr>';
+  $('eod-void-foot').innerHTML=`<tr><td colspan="5">TOTAL VOIDED</td><td>${money(r.voidTotal)}</td></tr>`;
+}
+$('report-date').value=localDay(new Date());$('report-date').onchange=renderEOD;
+$('print-eod').onclick=()=>printWithClass('printing-eod');
+$('export-eod').onclick=()=>{
+  const r=reportData(),rows=[['Record type','Order','Time','Description / Item','Qty','Amount'],...r.lines.map(({sale,item})=>['Sale',sale.number,new Date(sale.date).toLocaleTimeString(),item.name,item.qty,item.price*item.qty]),...r.es.map(x=>['Expense',x.orderNumber||'',new Date(x.date).toLocaleTimeString(),x.description,1,-Number(x.amount)]),...r.vs.map(v=>['Void',v.orderNumber||'',new Date(v.date).toLocaleTimeString(),v.item?.name||'',v.item?.qty||1,-Number(v.item?.amount||0)])];
+  downloadCSV('jyairs-eod.csv',rows);
+};
+
+/* Employee schedules and attendance/pay estimates */
+function scheduleFor(employee){return employee?.schedule||null}
+function renderScheduleEditor(){
+  const select=$('schedule-employee');if(!select)return;
+  const old=select.value;
+  select.innerHTML=employees.map(e=>`<option value="${esc(e.code)}">${esc(e.name)} · ${esc(e.code)}</option>`).join('');
+  if(employees.some(e=>e.code===old))select.value=old;
+  loadSelectedSchedule();
+}
+function loadSelectedSchedule(){
+  const employee=findEmployee($('schedule-employee').value),s=scheduleFor(employee)||{};
+  document.querySelectorAll('#schedule-days input[type=checkbox]').forEach(b=>b.checked=(s.days||[]).includes(Number(b.value)));
+  $('schedule-start').value=s.start||'09:00';$('schedule-end').value=s.end||'18:00';
+  $('schedule-break').value=s.breakMinutes??15;$('schedule-lunch').value=s.lunchMinutes??60;$('schedule-grace').value=s.graceMinutes??0;
+  $('daily-wage-reference').value=s.dailyWage??Number(localStorage.getItem('jyairs-daily-wage')||DEFAULT_DAILY_WAGE);
+  $('overtime-multiplier').value=s.overtimeMultiplier??Number(localStorage.getItem('jyairs-overtime-multiplier')||DEFAULT_OT_MULTIPLIER);
+}
+function saveSelectedSchedule(){
+  const employee=findEmployee($('schedule-employee').value);
+  if(!employee){toast('Add an employee before setting a schedule');return}
+  const dailyWage=Number($('daily-wage-reference').value),ot=Number($('overtime-multiplier').value);
+  if(!$('schedule-start').value||!$('schedule-end').value||dailyWage<=0||ot<1){toast('Check schedule and wage settings');return}
+  employee.schedule={
+    days:[...document.querySelectorAll('#schedule-days input:checked')].map(b=>Number(b.value)),
+    start:$('schedule-start').value,end:$('schedule-end').value,
+    breakMinutes:Math.max(0,Number($('schedule-break').value)||0),
+    lunchMinutes:Math.max(0,Number($('schedule-lunch').value)||0),
+    graceMinutes:Math.max(0,Number($('schedule-grace').value)||0),
+    dailyWage,overtimeMultiplier:ot
+  };
+  saveEmployees();localStorage.setItem('jyairs-daily-wage',String(dailyWage));localStorage.setItem('jyairs-overtime-multiplier',String(ot));
+  renderAttendance();toast('Schedule saved');
+}
+$('schedule-employee').onchange=loadSelectedSchedule;$('save-schedule').onclick=saveSelectedSchedule;
+function minutesBetween(a,b){
+  if(!a||!b)return 0;
+  let m=(new Date(b)-new Date(a))/60000;if(m<0)m+=1440;return Math.max(0,m);
+}
+function punchMinutes(shift,startType,endType){
+  let open=null,total=0;
+  for(const p of shift.punches||[]){
+    if(p.type===startType)open=p.time;
+    if(p.type===endType&&open){total+=minutesBetween(open,p.time);open=null}
+  }
+  if(open)total+=minutesBetween(open,new Date().toISOString());
+  return total;
+}
+function scheduledMinutes(shift,schedule){
+  if(!schedule?.start||!schedule?.end)return 8*60;
+  const d=new Date(shift.clockIn),[sh,sm]=schedule.start.split(':').map(Number),[eh,em]=schedule.end.split(':').map(Number);
+  const start=new Date(d);start.setHours(sh,sm,0,0);
+  const end=new Date(d);end.setHours(eh,em,0,0);if(end<=start)end.setDate(end.getDate()+1);
+  return Math.max(1,(end-start)/60000-(Number(schedule.breakMinutes)||0)-(Number(schedule.lunchMinutes)||0));
+}
+function attendanceMetrics(shift){
+  const employee=findEmployee(shift.employeeCode),s=scheduleFor(employee);
+  const dailyWage=Number(s?.dailyWage||localStorage.getItem('jyairs-daily-wage')||DEFAULT_DAILY_WAGE);
+  const otMultiplier=Number(s?.overtimeMultiplier||localStorage.getItem('jyairs-overtime-multiplier')||DEFAULT_OT_MULTIPLIER);
+  const breakTotal=punchMinutes(shift,'break-start','break-end'),lunchTotal=punchMinutes(shift,'lunch-start','lunch-end');
+  const overBreak=Math.max(0,breakTotal-(Number(s?.breakMinutes)||0)),overLunch=Math.max(0,lunchTotal-(Number(s?.lunchMinutes)||0));
+  let late=0;
+  if(s?.start){
+    const actual=new Date(shift.clockIn),[h,m]=s.start.split(':').map(Number),scheduled=new Date(actual);
+    scheduled.setHours(h,m,0,0);late=Math.max(0,(actual-scheduled)/60000-(Number(s.graceMinutes)||0));
+  }
+  const elapsed=minutesBetween(shift.clockIn,shift.clockOut||new Date().toISOString());
+  const paid=Math.max(0,elapsed-breakTotal-lunchTotal),expected=scheduledMinutes(shift,s);
+  const regular=Math.min(paid,expected),overtime=Math.max(0,paid-expected);
+  const hourly=dailyWage/(expected/60);
+  const estimated=(regular/60)*hourly+(overtime/60)*hourly*otMultiplier;
+  return{late,overBreak,overLunch,overtime,estimated,hourly,schedule:s,paid,expected};
+}
+function formatMinutes(m){const v=Math.round(m||0);return v?`${v} min`:'—'}
+function attendanceForDay(day){return attendance.filter(a=>localDay(a.clockIn)===day).sort((a,b)=>(a.employeeName||'').localeCompare(b.employeeName||''))}
+function renderAttendance(){
+  const day=$('attendance-date').value||localDay(new Date()),rows=attendanceForDay(day);
+  $('attendance-summary').textContent=`${rows.length} shift${rows.length===1?'':'s'} recorded for ${new Date(day+'T12:00:00').toLocaleDateString('en-PH')}. Daily reference: ${money(Number(localStorage.getItem('jyairs-daily-wage')||DEFAULT_DAILY_WAGE))}.`;
+  $('attendance-rows').innerHTML=rows.length?rows.map(a=>{
+    const punches=a.punches||[],get=t=>punches.filter(p=>p.type===t).map(p=>timeText(p.time)).join(', ')||'—';
+    const state=a.clockOut?'Clocked out':lastPunch(a)==='break-start'?'On break':lastPunch(a)==='lunch-start'?'On lunch':'Working';
+    const m=attendanceMetrics(a),scheduledToday=!m.schedule?.days?.length||m.schedule.days.includes(new Date(a.clockIn).getDay());
+    return `<tr><td>${esc(a.employeeName)}<br><small>${esc(a.employeeCode)}</small></td><td>${timeText(a.clockIn)}</td><td>${get('break-start')}</td><td>${get('break-end')}</td><td>${get('lunch-start')}</td><td>${get('lunch-end')}</td><td>${timeText(a.clockOut)}</td><td>${state}${!scheduledToday?'<br><small>Unscheduled day</small>':''}</td><td>${formatMinutes(m.late)}</td><td>${formatMinutes(m.overBreak)}</td><td>${formatMinutes(m.overLunch)}</td><td>${formatMinutes(m.overtime)}</td><td>${money(m.estimated)}</td></tr>`;
+  }).join(''):'<tr><td colspan="13">No attendance punches for this date.</td></tr>';
+}
+$('attendance-date').value=localDay(new Date());$('attendance-date').onchange=renderAttendance;
+function downloadCSV(filename,rows){
+  const csv=rows.map(row=>row.map(v=>`"${String(v??'').replace(/"/g,'""')}"`).join(',')).join('\n'),a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download=filename;a.click();
+}
+$('export-attendance').onclick=()=>{
+  const rows=[['Employee','Code','Clock in','Break starts','Break ends','Lunch starts','Lunch ends','Clock out','Status','Late min','Over break min','Over lunch min','Overtime min','Estimated pay']];
+  for(const a of attendanceForDay($('attendance-date').value||localDay(new Date()))){
+    const get=t=>(a.punches||[]).filter(p=>p.type===t).map(p=>new Date(p.time).toLocaleTimeString()).join(' | '),m=attendanceMetrics(a);
+    rows.push([a.employeeName,a.employeeCode,new Date(a.clockIn).toLocaleTimeString(),get('break-start'),get('break-end'),get('lunch-start'),get('lunch-end'),a.clockOut?new Date(a.clockOut).toLocaleTimeString():'',a.clockOut?'Clocked out':lastPunch(a)==='break-start'?'On break':lastPunch(a)==='lunch-start'?'On lunch':'Working',Math.round(m.late),Math.round(m.overBreak),Math.round(m.overLunch),Math.round(m.overtime),m.estimated.toFixed(2)]);
+  }
+  downloadCSV(`jyairs-attendance-${$('attendance-date').value||localDay(new Date())}.csv`,rows);
+};
+$('print-attendance').onclick=()=>printWithClass('printing-attendance');
+function printWithClass(cls){
+  document.body.classList.add(cls);
+  window.onafterprint=()=>{document.body.classList.remove(cls);window.onafterprint=null};
+  window.print();
+}
+
+/* Employee management */
+function renderEmployees(){
+  $('employee-list').innerHTML=employees.map((e,i)=>`<div class="row"><span><b>${esc(e.name)}</b><small>${esc(e.role)} · ${esc(e.code)}${e.schedule?' · schedule set':''}</small></span><span><button class="small edit-e" data-i="${i}">Edit</button> <button class="small danger del-e" data-i="${i}">Delete</button></span></div>`).join('');
+  document.querySelectorAll('.edit-e').forEach(b=>b.onclick=()=>{
+    const e=employees[+b.dataset.i];$('employee-name').value=e.name;$('employee-role').value=e.role;$('employee-code').value=e.code;$('edit-code').value=e.code;
+    $('employee-title').textContent='Edit employee';$('employee-save').textContent='Save';$('employee-cancel').hidden=false;
+  });
+  document.querySelectorAll('.del-e').forEach(b=>b.onclick=()=>{
+    const employee=employees[+b.dataset.i];if(employee.role==='admin'&&employees.filter(x=>x.role==='admin').length===1){toast('Keep at least one Admin');return}
+    if(confirm('Delete employee?')){employees.splice(+b.dataset.i,1);saveEmployees();renderEmployees();renderScheduleEditor();refreshClockPanels()}
+  });
+}
+$('employee-form').onsubmit=e=>{
+  e.preventDefault();
+  const name=$('employee-name').value.trim(),role=$('employee-role').value,code=$('employee-code').value.trim(),old=$('edit-code').value;
+  if(!name||!code||employees.some(x=>norm(x.code)===norm(code)&&norm(x.code)!==norm(old))){toast('Invalid or duplicate code');return}
+  if(old){const i=employees.findIndex(x=>norm(x.code)===norm(old));if(i>=0)employees[i]={...employees[i],name,role,code}}
+  else employees.push({name,role,code});
+  saveEmployees();$('employee-form').reset();$('edit-code').value='';$('employee-title').textContent='Add employee';$('employee-save').textContent='Add employee';$('employee-cancel').hidden=true;
+  renderEmployees();renderScheduleEditor();refreshClockPanels();
+};
+$('employee-cancel').onclick=()=>{$('employee-form').reset();$('edit-code').value='';$('employee-title').textContent='Add employee';$('employee-save').textContent='Add employee';$('employee-cancel').hidden=true};
+
+/* Product admin */
+function resetProduct(){
+  $('product-form').reset();$('edit-product').value='';$('product-available').checked=true;$('product-emoji').value='🍽️';$('bundle-qty').value=0;$('bundle-price').value=0;$('stock-qty').value=0;$('product-unit').value='piece';$('product-title').textContent='Add product';$('product-save').textContent='Add product';$('product-cancel').hidden=true;
+}
+function renderProductList(){
+  $('product-list').innerHTML=products.map((p,i)=>`<div class="row"><span><b>${esc(p.name)}</b><small>${esc(p.category)} · ${money(p.piecePrice)} / ${esc(p.unit||'piece')} · ${p.unavailable?'Unavailable':'Available'}</small></span><span><button class="small edit-p" data-i="${i}">Edit</button> <button class="small danger del-p" data-i="${i}">Delete</button></span></div>`).join('');
+  document.querySelectorAll('.edit-p').forEach(b=>b.onclick=()=>{
+    const p=products[+b.dataset.i];$('edit-product').value=p.id;$('product-name').value=p.name;$('product-category').value=p.category;$('product-emoji').value=p.emoji;$('piece-price').value=p.piecePrice;$('bundle-qty').value=p.bundleQty||0;$('bundle-price').value=p.bundlePrice||0;$('stock-qty').value=p.stockQty||0;$('product-unit').value=p.unit||'piece';$('product-available').checked=!p.unavailable;$('product-title').textContent='Edit product';$('product-save').textContent='Save changes';$('product-cancel').hidden=false;
+  });
+  document.querySelectorAll('.del-p').forEach(b=>b.onclick=()=>{if(confirm('Delete product?')){products.splice(+b.dataset.i,1);localStorage.setItem('jyairs-products',JSON.stringify(products));renderCategories();renderProducts();renderProductList()}});
+}
+$('product-form').onsubmit=e=>{
+  e.preventDefault();
+  const id=$('edit-product').value,name=$('product-name').value.trim(),categoryName=$('product-category').value,emoji=$('product-emoji').value.trim()||'🍽️',piecePrice=+$('piece-price').value,bundleQty=+$('bundle-qty').value,bundlePrice=+$('bundle-price').value,stockQty=+$('stock-qty').value,unit=$('product-unit').value.trim()||'piece',unavailable=!$('product-available').checked;
+  if(!name)return;
+  const desc=bundleQty>1?`1 ${unit} ${money(piecePrice)} · ${bundleQty} ${unit} ${money(bundlePrice)}`:`1 ${unit} ${money(piecePrice)}`;
+  if(id){const i=products.findIndex(p=>p.id===id);if(i>=0)products[i]={...products[i],name,category:categoryName,emoji,piecePrice,bundleQty,bundlePrice,stockQty,unit,desc,unavailable}}
+  else products.push({id:'product-'+Date.now(),name,category:categoryName,emoji,piecePrice,bundleQty,bundlePrice,stockQty,unit,desc,unavailable});
+  localStorage.setItem('jyairs-products',JSON.stringify(products));resetProduct();renderCategories();renderProducts();renderProductList();toast('Product saved');
+};
+$('product-cancel').onclick=resetProduct;
+function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2200)}
+function updateClock(){$('clock').textContent=new Date().toLocaleString('en-PH',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}
+updateClock();setInterval(updateClock,30000);$('search').oninput=renderProducts;
+renderCategories();renderProducts();renderCart();renderHistory();renderEOD();renderEmployees();renderProductList();renderScheduleEditor();renderAttendance();
+</script>
+</body>
+</html>
