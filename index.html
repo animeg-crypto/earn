@@ -108,7 +108,7 @@ button,input,select{font:inherit}button{cursor:pointer}
       <div class="error" id="login-error"></div><button class="primary full" id="login-button">Login</button>
     </div>
     <div class="login-panel" id="login-clock-panel" hidden>
-      <h1>Employee Time Clock</h1><p>Enter your employee code to punch in or out.</p>
+      <h1>Employee Time Clock</h1><p>Enter your employee code to view your current status.</p>
       <label class="label">Employee Code / ID<input class="field" id="outside-clock-code" autocomplete="off"></label>
       <div class="muted" id="outside-clock-status">Enter your code to view your current status.</div>
       <div class="error" id="outside-clock-error"></div><div class="timeclock-actions" id="outside-clock-actions"></div>
@@ -175,7 +175,7 @@ button,input,select{font:inherit}button{cursor:pointer}
   </div>
   <p class="muted attendance-summary" id="attendance-summary"></p>
   <div class="card table-wrap"><table class="report-table">
-    <thead><tr><th>Employee</th><th>Clock in</th><th>Break start</th><th>Break end</th><th>Lunch start</th><th>Lunch end</th><th>Clock out</th><th>Status</th><th>Late</th><th>Over break</th><th>Over lunch</th><th>Overtime</th><th>Est. pay</th></tr></thead>
+    <thead><tr><th>Employee</th><th>Clock in</th><th>Expected end</th><th>Break start</th><th>Break end</th><th>Lunch start</th><th>Lunch end</th><th>Clock out</th><th>Status</th><th>Late</th><th>Over break</th><th>Over lunch</th><th>Overtime</th><th>Est. pay</th></tr></thead>
     <tbody id="attendance-rows"></tbody>
   </table></div>
 </section>
@@ -203,14 +203,14 @@ button,input,select{font:inherit}button{cursor:pointer}
         <label><input type="checkbox" value="0"> Sun</label>
       </div>
       <label class="label">Scheduled start<input class="field" id="schedule-start" type="time"></label>
-      <label class="label">Scheduled end<input class="field" id="schedule-end" type="time"></label>
-      <label class="label">Allowed break (minutes)<input class="field" id="schedule-break" type="number" min="0" value="15"></label>
+      <label class="label">Planned end (9 hours after scheduled start, including lunch)<input class="field" id="schedule-end" type="time" readonly></label>
+      <label class="label">Paid break allowance (total minutes; two 15-minute breaks = 30)<input class="field" id="schedule-break" type="number" min="0" value="30"></label>
       <label class="label">Allowed lunch (minutes)<input class="field" id="schedule-lunch" type="number" min="0" value="60"></label>
       <label class="label">Late grace period (minutes)<input class="field" id="schedule-grace" type="number" min="0" value="0"></label>
       <label class="label">Daily wage reference (₱)<input class="field" id="daily-wage-reference" type="number" min="0" step=".01" value="582"></label>
       <label class="label">Overtime multiplier<input class="field" id="overtime-multiplier" type="number" min="1" step=".01" value="1.25"></label>
       <button class="primary full" id="save-schedule" type="button">Save schedule</button>
-      <p class="muted">Pay is an estimate based on entered settings and punches, not a payroll determination.</p>
+      <p class="muted">Select an employee, set their workdays and start time, then save. The schedule is used for attendance on this device. Pay is an estimate, not a payroll determination.</p>
     </div>
 
     <div class="card"><h3 id="product-title">Add product</h3>
@@ -248,7 +248,7 @@ const norm=s=>String(s||'').trim().toUpperCase();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const localDay=d=>{const x=new Date(d);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`};
 const timeText=d=>d?new Date(d).toLocaleTimeString('en-PH',{hour:'numeric',minute:'2-digit'}):'—';
-const DEFAULT_DAILY_WAGE=582,DEFAULT_OT_MULTIPLIER=1.25;
+const DEFAULT_DAILY_WAGE=582,DEFAULT_OT_MULTIPLIER=1.25,DEFAULT_PAID_BREAK_MINUTES=30,LEGACY_PAID_BREAK_MINUTES=15;
 const seed=[
   {id:'fruit-soda',name:"JK's Fruit Soda",desc:'12 oz ₱29 · 16 oz ₱39',category:'Drinks',emoji:'🥤',piecePrice:29,unit:'cup',type:'soda',stockQty:0},
   {id:'graham',name:'Graham Balls',desc:'1 piece ₱7 · 3 pieces ₱20',category:'Snacks',emoji:'🍡',piecePrice:7,bundleQty:3,bundlePrice:20,unit:'piece',stockQty:0},
@@ -263,16 +263,21 @@ if(!Array.isArray(sales))sales=[];if(!Array.isArray(voids))voids=[];if(!Array.is
 if(!employees.some(e=>e&&e.role==='admin')){employees.unshift({name:'Administrator',role:'admin',code:'ADMIN001'});localStorage.setItem('jyairs-employees',JSON.stringify(employees))}
 const findEmployee=c=>employees.find(e=>norm(e.code)===norm(c));
 function saveEmployees(){localStorage.setItem('jyairs-employees',JSON.stringify(employees))}
+if(employees.some(e=>e?.schedule&&Number(e.schedule.breakMinutes)===LEGACY_PAID_BREAK_MINUTES)){
+  employees.forEach(e=>{if(e?.schedule&&Number(e.schedule.breakMinutes)===LEGACY_PAID_BREAK_MINUTES)e.schedule.breakMinutes=DEFAULT_PAID_BREAK_MINUTES});
+  saveEmployees();
+}
 function saveAttendance(){localStorage.setItem('jyairs-attendance',JSON.stringify(attendance))}
 function activeShift(code){return attendance.slice().reverse().find(a=>norm(a.employeeCode)===norm(code)&&!a.clockOut)}
 function lastPunch(a){return a?.punches?.at(-1)?.type||''}
 function clockStatusText(a){
   if(!a)return 'Not clocked in.';
   const state=lastPunch(a);
-  if(state==='clock-in')return `Clocked in at ${timeText(a.clockIn)}.`;
-  if(state==='break-start')return `On break since ${timeText(a.punches.at(-1).time)}.`;
-  if(state==='lunch-start')return `On lunch since ${timeText(a.punches.at(-1).time)}.`;
-  if(state==='break-end'||state==='lunch-end')return `Clocked in at ${timeText(a.clockIn)}; currently working.`;
+  const expectedEnd=scheduledEndForShift(a),endText=expectedEnd?` Expected end: ${timeText(expectedEnd)}.`:'';
+  if(state==='clock-in')return `Clocked in at ${timeText(a.clockIn)}.${endText}`;
+  if(state==='break-start')return `On break since ${timeText(a.punches.at(-1).time)}.${endText}`;
+  if(state==='lunch-start')return `On lunch since ${timeText(a.punches.at(-1).time)}.${endText}`;
+  if(state==='break-end'||state==='lunch-end')return `Clocked in at ${timeText(a.clockIn)}; currently working.${endText}`;
   return a.clockOut?`Clocked out at ${timeText(a.clockOut)}.`:'Not clocked in.';
 }
 function makePunchButton(label,type,code){
@@ -481,7 +486,14 @@ $('export-eod').onclick=()=>{
 };
 
 /* Employee schedules and attendance/pay estimates */
+const SCHEDULE_DURATION_MINUTES=9*60;
 function scheduleFor(employee){return employee?.schedule||null}
+function updateScheduledEnd(){
+  const [hours,minutes]=($('schedule-start').value||'').split(':').map(Number);
+  if(!Number.isInteger(hours)||!Number.isInteger(minutes))return;
+  const end=(hours*60+minutes+SCHEDULE_DURATION_MINUTES)%(24*60);
+  $('schedule-end').value=`${String(Math.floor(end/60)).padStart(2,'0')}:${String(end%60).padStart(2,'0')}`;
+}
 function renderScheduleEditor(){
   const select=$('schedule-employee');if(!select)return;
   const old=select.value;
@@ -492,8 +504,8 @@ function renderScheduleEditor(){
 function loadSelectedSchedule(){
   const employee=findEmployee($('schedule-employee').value),s=scheduleFor(employee)||{};
   document.querySelectorAll('#schedule-days input[type=checkbox]').forEach(b=>b.checked=(s.days||[]).includes(Number(b.value)));
-  $('schedule-start').value=s.start||'09:00';$('schedule-end').value=s.end||'18:00';
-  $('schedule-break').value=s.breakMinutes??15;$('schedule-lunch').value=s.lunchMinutes??60;$('schedule-grace').value=s.graceMinutes??0;
+  $('schedule-start').value=s.start||'09:00';updateScheduledEnd();
+  $('schedule-break').value=s.breakMinutes??DEFAULT_PAID_BREAK_MINUTES;$('schedule-lunch').value=s.lunchMinutes??60;$('schedule-grace').value=s.graceMinutes??0;
   $('daily-wage-reference').value=s.dailyWage??Number(localStorage.getItem('jyairs-daily-wage')||DEFAULT_DAILY_WAGE);
   $('overtime-multiplier').value=s.overtimeMultiplier??Number(localStorage.getItem('jyairs-overtime-multiplier')||DEFAULT_OT_MULTIPLIER);
 }
@@ -511,9 +523,10 @@ function saveSelectedSchedule(){
     dailyWage,overtimeMultiplier:ot
   };
   saveEmployees();localStorage.setItem('jyairs-daily-wage',String(dailyWage));localStorage.setItem('jyairs-overtime-multiplier',String(ot));
-  renderAttendance();toast('Schedule saved');
+  renderAttendance();toast(`Schedule saved for ${employee.name}: ${employee.schedule.start} to ${employee.schedule.end}`);
 }
 $('schedule-employee').onchange=loadSelectedSchedule;$('save-schedule').onclick=saveSelectedSchedule;
+$('schedule-start').oninput=updateScheduledEnd;
 function minutesBetween(a,b){
   if(!a||!b)return 0;
   let m=(new Date(b)-new Date(a))/60000;if(m<0)m+=1440;return Math.max(0,m);
@@ -527,12 +540,12 @@ function punchMinutes(shift,startType,endType){
   if(open)total+=minutesBetween(open,new Date().toISOString());
   return total;
 }
-function scheduledMinutes(shift,schedule){
-  if(!schedule?.start||!schedule?.end)return 8*60;
-  const d=new Date(shift.clockIn),[sh,sm]=schedule.start.split(':').map(Number),[eh,em]=schedule.end.split(':').map(Number);
-  const start=new Date(d);start.setHours(sh,sm,0,0);
-  const end=new Date(d);end.setHours(eh,em,0,0);if(end<=start)end.setDate(end.getDate()+1);
-  return Math.max(1,(end-start)/60000-(Number(schedule.breakMinutes)||0)-(Number(schedule.lunchMinutes)||0));
+function scheduledMinutes(schedule){
+  const lunchMinutes=Number(schedule?.lunchMinutes??60)||0;
+  return Math.max(1,SCHEDULE_DURATION_MINUTES-lunchMinutes);
+}
+function scheduledEndForShift(shift){
+  return shift?.clockIn?new Date(new Date(shift.clockIn).getTime()+SCHEDULE_DURATION_MINUTES*60000).toISOString():null;
 }
 function attendanceMetrics(shift){
   const employee=findEmployee(shift.employeeCode),s=scheduleFor(employee);
@@ -546,7 +559,7 @@ function attendanceMetrics(shift){
     scheduled.setHours(h,m,0,0);late=Math.max(0,(actual-scheduled)/60000-(Number(s.graceMinutes)||0));
   }
   const elapsed=minutesBetween(shift.clockIn,shift.clockOut||new Date().toISOString());
-  const paid=Math.max(0,elapsed-breakTotal-lunchTotal),expected=scheduledMinutes(shift,s);
+  const paid=Math.max(0,elapsed-lunchTotal-overBreak),expected=scheduledMinutes(s);
   const regular=Math.min(paid,expected),overtime=Math.max(0,paid-expected);
   const hourly=dailyWage/(expected/60);
   const estimated=(regular/60)*hourly+(overtime/60)*hourly*otMultiplier;
@@ -561,8 +574,8 @@ function renderAttendance(){
     const punches=a.punches||[],get=t=>punches.filter(p=>p.type===t).map(p=>timeText(p.time)).join(', ')||'—';
     const state=a.clockOut?'Clocked out':lastPunch(a)==='break-start'?'On break':lastPunch(a)==='lunch-start'?'On lunch':'Working';
     const m=attendanceMetrics(a),scheduledToday=!m.schedule?.days?.length||m.schedule.days.includes(new Date(a.clockIn).getDay());
-    return `<tr><td>${esc(a.employeeName)}<br><small>${esc(a.employeeCode)}</small></td><td>${timeText(a.clockIn)}</td><td>${get('break-start')}</td><td>${get('break-end')}</td><td>${get('lunch-start')}</td><td>${get('lunch-end')}</td><td>${timeText(a.clockOut)}</td><td>${state}${!scheduledToday?'<br><small>Unscheduled day</small>':''}</td><td>${formatMinutes(m.late)}</td><td>${formatMinutes(m.overBreak)}</td><td>${formatMinutes(m.overLunch)}</td><td>${formatMinutes(m.overtime)}</td><td>${money(m.estimated)}</td></tr>`;
-  }).join(''):'<tr><td colspan="13">No attendance punches for this date.</td></tr>';
+    return `<tr><td>${esc(a.employeeName)}<br><small>${esc(a.employeeCode)}</small></td><td>${timeText(a.clockIn)}</td><td>${timeText(scheduledEndForShift(a))}</td><td>${get('break-start')}</td><td>${get('break-end')}</td><td>${get('lunch-start')}</td><td>${get('lunch-end')}</td><td>${timeText(a.clockOut)}</td><td>${state}${!scheduledToday?'<br><small>Unscheduled day</small>':''}</td><td>${formatMinutes(m.late)}</td><td>${formatMinutes(m.overBreak)}</td><td>${formatMinutes(m.overLunch)}</td><td>${formatMinutes(m.overtime)}</td><td>${money(m.estimated)}</td></tr>`;
+  }).join(''):'<tr><td colspan="14">No attendance punches for this date.</td></tr>';
 }
 $('attendance-date').value=localDay(new Date());$('attendance-date').onchange=renderAttendance;
 function downloadCSV(filename,rows){
@@ -570,10 +583,10 @@ function downloadCSV(filename,rows){
   a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);a.download=filename;a.click();
 }
 $('export-attendance').onclick=()=>{
-  const rows=[['Employee','Code','Clock in','Break starts','Break ends','Lunch starts','Lunch ends','Clock out','Status','Late min','Over break min','Over lunch min','Overtime min','Estimated pay']];
+  const rows=[['Employee','Code','Clock in','Expected end','Break starts','Break ends','Lunch starts','Lunch ends','Clock out','Status','Late min','Over break min','Over lunch min','Overtime min','Estimated pay']];
   for(const a of attendanceForDay($('attendance-date').value||localDay(new Date()))){
     const get=t=>(a.punches||[]).filter(p=>p.type===t).map(p=>new Date(p.time).toLocaleTimeString()).join(' | '),m=attendanceMetrics(a);
-    rows.push([a.employeeName,a.employeeCode,new Date(a.clockIn).toLocaleTimeString(),get('break-start'),get('break-end'),get('lunch-start'),get('lunch-end'),a.clockOut?new Date(a.clockOut).toLocaleTimeString():'',a.clockOut?'Clocked out':lastPunch(a)==='break-start'?'On break':lastPunch(a)==='lunch-start'?'On lunch':'Working',Math.round(m.late),Math.round(m.overBreak),Math.round(m.overLunch),Math.round(m.overtime),m.estimated.toFixed(2)]);
+    rows.push([a.employeeName,a.employeeCode,new Date(a.clockIn).toLocaleTimeString(),new Date(scheduledEndForShift(a)).toLocaleTimeString(),get('break-start'),get('break-end'),get('lunch-start'),get('lunch-end'),a.clockOut?new Date(a.clockOut).toLocaleTimeString():'',a.clockOut?'Clocked out':lastPunch(a)==='break-start'?'On break':lastPunch(a)==='lunch-start'?'On lunch':'Working',Math.round(m.late),Math.round(m.overBreak),Math.round(m.overLunch),Math.round(m.overtime),m.estimated.toFixed(2)]);
   }
   downloadCSV(`jyairs-attendance-${$('attendance-date').value||localDay(new Date())}.csv`,rows);
 };
